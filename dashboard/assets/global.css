@@ -1,5 +1,7 @@
 /* MacroVision — Apple 深色科技风 */
 /* 底色 #000000，强调色 #0071e3（苹果蓝），毛玻璃卡片 */
+/* Mapbox GL 样式（pydeck 3D 地球需要） */
+@import url('https://api.mapbox.com/mapbox-gl-js/v2.14.1/mapbox-gl.css');
 
 /* ===== 全局重置 ===== */
 :root {
