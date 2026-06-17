@@ -66,9 +66,15 @@ class AKShareFetcher(BaseFetcher):
             date_col = None
             for col in raw.columns:
                 col_str = str(col)
-                if any(k in col_str for k in ["日期", "月份", "时间", "月", "季度"]):
+                if any(k in col_str for k in ["日期", "月份", "时间", "月", "季度", "TRADE_DATE"]):
                     date_col = col
                     break
+            if not date_col:
+                # 尝试找第一个 datetime 类型列
+                for col in raw.columns:
+                    if raw[col].dtype.kind == "M":  # datetime64
+                        date_col = col
+                        break
             if not date_col:
                 date_col = raw.columns[1] if len(raw.columns) > 1 else raw.columns[0]
 
@@ -76,13 +82,15 @@ class AKShareFetcher(BaseFetcher):
             value_col = None
             for col in raw.columns:
                 col_str = str(col)
+                # 精确匹配 col_value 或 col_value 是列的子串
                 if col_value and col_value in col_str:
                     value_col = col
                     break
             if not value_col:
+                # 按关键词匹配
                 for col in raw.columns:
                     col_str = str(col)
-                    if any(k in col_str for k in ["数值", "值", "指数", "同比增长"]):
+                    if any(k in col_str for k in ["数值", "值", "指数", "同比增长", "LPR", "美元"]):
                         value_col = col
                         break
             if not value_col:

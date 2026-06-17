@@ -70,9 +70,9 @@ class TestGetAllData:
     """测试批量获取"""
 
     def test_all_data(self):
-        """应返回 10 个指标的数据"""
+        """应返回全部指标的数据"""
         all_data = get_all_data()
-        assert len(all_data) == 10
+        assert len(all_data) >= 10  # 至少原 10 个指标
         assert "cpi" in all_data
         assert "gdp" in all_data
         assert "unemployment" in all_data

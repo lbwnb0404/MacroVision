@@ -39,6 +39,11 @@ class TestForecast:
         assert len(result) == 42
         assert list(result.columns) == ["date", "预测值", "置信下限", "置信上限"]
 
+    def test_forecast_default_12(self, monthly_df):
+        """默认预测 12 期"""
+        result = forecast(monthly_df)
+        assert len(result) == 48  # 36 + 12
+
     def test_forecast_quarterly(self, quarterly_df):
         """季度数据预测应正常"""
         result = forecast(quarterly_df, periods=4)

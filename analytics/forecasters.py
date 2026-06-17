@@ -60,8 +60,16 @@ def _detect_freq(df: pd.DataFrame) -> str:
     return "D"
 
 
-def forecast(df: pd.DataFrame, periods: int = 6) -> pd.DataFrame:
-    """Prophet 预测: 自动检测频率 + 中国节假日 + 未来 periods 期"""
+def forecast(df: pd.DataFrame, periods: int = 12) -> pd.DataFrame:
+    """Prophet 预测: 自动检测频率 + 中国节假日 + 未来 periods 期
+
+    Args:
+        df: (date, value) 标准 DataFrame
+        periods: 预测期数，支持 6 / 12 / 24，默认 12
+
+    Returns:
+        DataFrame 列: date, 预测值, 置信下限, 置信上限
+    """
     try:
         freq = _detect_freq(df)
         logger.info(f"检测到频率: {freq}，预测 {periods} 期")
