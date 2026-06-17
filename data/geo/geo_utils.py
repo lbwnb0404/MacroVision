@@ -2,7 +2,6 @@
 import json
 from math import asin, cos, radians, sin, sqrt
 from pathlib import Path
-
 import pandas as pd
 from loguru import logger
 

@@ -106,7 +106,7 @@ def layout():
                         children=html.Iframe(
                             id="globe-iframe",
                             srcDoc=create_globe("global"),
-                            style={"width": "100%", "height": "100%", "border": "none"},
+                            style={"width": "100%", "height": "550px", "border": "none"},
                         ),
                     ),
                 ),
