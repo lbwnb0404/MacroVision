@@ -117,7 +117,9 @@ def route_page(pathname: str):
     }
     render = page_map.get(pathname, _page_404)
     try:
-        return render()
+        content = render()
+        # 给返回内容包一层淡入动画容器
+        return html.Div(children=content, className="page-transition")
     except Exception as exc:
         logger.error(f"页面渲染失败 path={pathname}: {exc}")
         return html.Div("页面加载失败，请查看日志", className="page-header")

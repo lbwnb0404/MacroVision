@@ -1,10 +1,12 @@
 """概览页 — KPI 卡片网格 + 主趋势图 + 指标选择器"""
 import pandas as pd
 import plotly.graph_objects as go
-from dash import Input, Output, callback, dcc, html
+from dash import Input, Output, callback, ctx, dcc, html
+from loguru import logger
 
 from dashboard.components.source_footer import make_source_footer
 from data.data_service import get_all_data, get_data, get_indicator, load_indicators
+from data.geo.globe_renderer import create_globe
 
 
 def layout():
@@ -77,6 +79,42 @@ def layout():
                 html.Div(id="overview-source-footer"),
             ],
         ),
+        # 3D 地球区块
+        html.Div(
+            className="chart-container globe-section",
+            children=[
+                html.Div([
+                    html.Span("3D 经济地图", className="chart-title"),
+                    html.Div(
+                        className="globe-btn-group",
+                        children=[
+                            html.Button("🌐 全球 GDP", id="globe-btn-global",
+                                        className="globe-btn globe-btn-active", n_clicks=0),
+                            html.Button("🇨🇳 中国经济", id="globe-btn-china",
+                                        className="globe-btn", n_clicks=0),
+                        ],
+                    ),
+                ], style={"display": "flex", "justifyContent": "space-between",
+                          "alignItems": "center", "marginBottom": "0.75rem"}),
+                html.Div(
+                    id="globe-container",
+                    className="globe-container",
+                    children=dcc.Loading(
+                        id="globe-loading",
+                        type="circle",
+                        color="#00d4aa",
+                        children=html.Iframe(
+                            id="globe-iframe",
+                            srcdoc=create_globe("global"),
+                            style={"width": "100%", "height": "100%", "border": "none"},
+                        ),
+                    ),
+                ),
+                # 地区数据详情面板（点击时更新）
+                html.Div(id="globe-detail-panel", className="globe-detail-panel",
+                         children="点击地图上的国家或省份查看详情"),
+            ],
+        ),
     ])
 
 
@@ -121,3 +159,31 @@ def register_callbacks(app):
         if ref:
             fig.add_hline(y=ref, line_dash="dash", line_color="#f59e0b", opacity=0.5)
         return fig, make_source_footer(indicator_id)
+
+    # ── 3D 地球切换回调 ──
+
+    @app.callback(
+        [Output("globe-iframe", "srcdoc"),
+         Output("globe-btn-global", "className"),
+         Output("globe-btn-china", "className"),
+         Output("globe-detail-panel", "children")],
+        [Input("globe-btn-global", "n_clicks"),
+         Input("globe-btn-china", "n_clicks")],
+    )
+    def switch_globe(n_global: int, n_china: int):
+        """切换按钮 → 更新 3D 地球模式 + 按钮高亮"""
+        triggered_id = ctx.triggered_id
+        mode = "china" if triggered_id == "globe-btn-china" else "global"
+
+        try:
+            html_str = create_globe(mode)
+            detail_msg = "点击地图上的国家或省份查看详情"
+        except Exception as exc:
+            logger.error(f"3D 地球渲染失败 mode={mode}: {exc}")
+            html_str = "<p>3D 地图加载失败，请查看日志</p>"
+            detail_msg = "3D 地图加载失败"
+
+        btn_global_cls = "globe-btn globe-btn-active" if mode == "global" else "globe-btn"
+        btn_china_cls = "globe-btn globe-btn-active" if mode == "china" else "globe-btn"
+
+        return html_str, btn_global_cls, btn_china_cls, detail_msg

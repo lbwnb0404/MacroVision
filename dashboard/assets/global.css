@@ -493,3 +493,119 @@ a:hover {
 .datasource-table tr:hover td {
   background-color: var(--bg-hover);
 }
+
+/* ===== Phase 7: 3D 地球区块 ===== */
+.globe-section {
+  margin-top: 1.5rem;
+}
+.globe-container {
+  width: 100%;
+  height: 500px;
+  background-color: var(--bg-primary);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ===== 地球切换按钮组 ===== */
+.globe-btn-group {
+  display: flex;
+  gap: 0.5rem;
+}
+.globe-btn {
+  padding: 5px 14px;
+  background-color: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.globe-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  box-shadow: 0 0 8px rgba(0, 212, 170, 0.15);
+}
+.globe-btn-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background-color: rgba(0, 212, 170, 0.08);
+  font-weight: 600;
+}
+
+/* ===== 地球详情面板 ===== */
+.globe-detail-panel {
+  margin-top: 0.75rem;
+  padding: 0.6rem 1rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+/* ===== KPI 卡片悬浮增强 ===== */
+.kpi-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  border-color: var(--accent) !important;
+}
+
+/* ===== KPI 数值变化闪烁动画 ===== */
+@keyframes kpi-flash {
+  0% { background-color: rgba(245, 158, 11, 0.3); }
+  100% { background-color: transparent; }
+}
+.kpi-value.flash {
+  animation: kpi-flash 1s ease-out;
+}
+
+/* ===== 页面过渡淡入动画 ===== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.page-transition {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+/* ===== 刷新按钮旋转加载 ===== */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.refresh-btn.loading {
+  animation: spin 1s linear infinite;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* ===== dcc.Loading 自定义 ===== */
+.dash-loading {
+  background-color: transparent !important;
+}
+.dash-loading-callback {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 999;
+}
+.dash-loading-callback::after {
+  content: "⏳";
+  font-size: 2rem;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
