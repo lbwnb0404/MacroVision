@@ -5,6 +5,7 @@ import plotly.graph_objects as go
 from dash import Input, Output, callback, dcc, html
 
 from analytics.descriptors import correlation_matrix
+from dashboard.components.source_footer import make_source_footer
 from data.data_service import get_data, get_indicator, load_indicators
 
 
@@ -35,6 +36,7 @@ def layout():
             children=[
                 html.Div("叠加趋势对比", className="chart-title"),
                 dcc.Graph(id="compare-overlay-chart", style={"height": 400}),
+                html.Div(id="compare-source-footer"),
             ],
         ),
         # 相关性热力图
@@ -57,13 +59,14 @@ def register_callbacks(app):
 
     @app.callback(
         [Output("compare-overlay-chart", "figure"),
-         Output("compare-heatmap", "figure")],
+         Output("compare-heatmap", "figure"),
+         Output("compare-source-footer", "children")],
         Input("compare-indicator-selector", "value"),
     )
     def update_compare(selected_ids):
-        """多选指标 → 叠加图 + 相关性热力图"""
+        """多选指标 → 叠加图 + 相关性热力图 + 来源标注"""
         if not selected_ids:
-            return go.Figure(), go.Figure()
+            return go.Figure(), go.Figure(), html.Div()
 
         # 叠加趋势图
         overlay_fig = go.Figure()
@@ -110,7 +113,7 @@ def register_callbacks(app):
                 paper_bgcolor="#1a1f2e", plot_bgcolor="#1a1f2e",
                 font=dict(color="#9ca3af"),
             )
-            return overlay_fig, heat_fig
+            return overlay_fig, heat_fig, make_source_footer(selected_ids[0])
 
         corr = correlation_matrix(data_dict)
         if corr.empty:
@@ -120,7 +123,7 @@ def register_callbacks(app):
                 template="plotly_dark",
                 paper_bgcolor="#1a1f2e", plot_bgcolor="#1a1f2e",
             )
-            return overlay_fig, heat_fig
+            return overlay_fig, heat_fig, make_source_footer(selected_ids[0])
 
         # 用指标中文名做标签
         labels = {}
@@ -148,4 +151,4 @@ def register_callbacks(app):
                 tickvals=[-1, -0.5, 0, 0.5, 1],
             ),
         )
-        return overlay_fig, heat_fig
+        return overlay_fig, heat_fig, make_source_footer(selected_ids[0])

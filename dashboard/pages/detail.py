@@ -7,6 +7,7 @@ from dash import Input, Output, callback, dcc, html
 
 from analytics.descriptors import basic_stats, mom_change, yoy_change
 from analytics.forecasters import forecast as prophet_forecast
+from dashboard.components.source_footer import make_source_footer
 from dashboard.reports import generate_report
 from data.data_service import get_data, get_indicator, load_indicators
 
@@ -40,7 +41,10 @@ def layout():
         # 大图
         html.Div(
             className="chart-container",
-            children=[dcc.Graph(id="detail-main-chart", style={"height": 450})],
+            children=[
+                dcc.Graph(id="detail-main-chart", style={"height": 450}),
+                html.Div(id="detail-source-footer"),
+            ],
         ),
         # 统计信息
         html.Div(
@@ -58,18 +62,19 @@ def register_callbacks(app):
 
     @app.callback(
         [Output("detail-main-chart", "figure"),
-         Output("detail-stats", "children")],
+         Output("detail-stats", "children"),
+         Output("detail-source-footer", "children")],
         Input("detail-indicator-selector", "value"),
     )
     def update_detail(indicator_id: str):
-        """更新主图 + 统计信息"""
+        """更新主图 + 统计信息 + 来源标注"""
         df = get_data(indicator_id)
         ind = get_indicator(indicator_id)
         name = ind["name"] if ind else indicator_id
         unit = ind.get("unit", "")
 
         if df.empty:
-            return go.Figure(), html.Div("无数据")
+            return go.Figure(), html.Div("无数据"), make_source_footer(indicator_id)
 
         # 预测
         forecast_result = prophet_forecast(df, periods=6)
@@ -134,7 +139,7 @@ def register_callbacks(app):
             _stat_card("样本量", f"{stats.get('样本量', 0)}"),
         ]
 
-        return fig, stats_cards
+        return fig, stats_cards, make_source_footer(indicator_id)
 
     @app.callback(
         Output("detail-download", "data"),

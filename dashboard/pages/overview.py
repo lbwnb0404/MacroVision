@@ -3,6 +3,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from dash import Input, Output, callback, dcc, html
 
+from dashboard.components.source_footer import make_source_footer
 from data.data_service import get_all_data, get_data, get_indicator, load_indicators
 
 
@@ -73,6 +74,7 @@ def layout():
                     ),
                 ]),
                 dcc.Graph(id="overview-trend-chart"),
+                html.Div(id="overview-source-footer"),
             ],
         ),
     ])
@@ -83,16 +85,17 @@ def register_callbacks(app):
 
     @app.callback(
         Output("overview-trend-chart", "figure"),
+        Output("overview-source-footer", "children"),
         Input("overview-indicator-selector", "value"),
     )
     def update_trend(indicator_id: str):
-        """指标选择 → 更新趋势图"""
+        """指标选择 → 更新趋势图 + 来源标注"""
         df = get_data(indicator_id)
         ind = get_indicator(indicator_id)
         name = ind["name"] if ind else indicator_id
 
         if df.empty:
-            return go.Figure()
+            return go.Figure(), make_source_footer(indicator_id)
 
         fig = go.Figure()
         fig.add_trace(go.Scatter(
@@ -117,4 +120,4 @@ def register_callbacks(app):
         ref = ind.get("reference_line")
         if ref:
             fig.add_hline(y=ref, line_dash="dash", line_color="#f59e0b", opacity=0.5)
-        return fig
+        return fig, make_source_footer(indicator_id)

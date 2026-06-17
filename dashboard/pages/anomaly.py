@@ -3,6 +3,7 @@ import plotly.graph_objects as go
 from dash import Input, Output, callback, dcc, html
 
 from analytics.detectors import detect_3sigma, detect_iqr, health_score
+from dashboard.components.source_footer import make_source_footer
 from data.data_service import get_data, get_indicator, load_indicators
 
 
@@ -32,6 +33,7 @@ def layout():
             children=[
                 html.Div("异常点标注（3σ + IQR）", className="chart-title"),
                 dcc.Graph(id="anomaly-chart", style={"height": 400}),
+                html.Div(id="anomaly-source-footer"),
             ],
         ),
         # 健康度矩阵
@@ -50,17 +52,18 @@ def register_callbacks(app):
 
     @app.callback(
         [Output("anomaly-chart", "figure"),
-         Output("anomaly-health-matrix", "children")],
+         Output("anomaly-health-matrix", "children"),
+         Output("anomaly-source-footer", "children")],
         Input("anomaly-indicator-selector", "value"),
     )
     def update_anomaly(indicator_id: str):
-        """选择指标 → 异常标注图 + 健康度"""
+        """选择指标 → 异常标注图 + 健康度 + 来源标注"""
         df = get_data(indicator_id)
         ind = get_indicator(indicator_id)
         name = ind["name"] if ind else indicator_id
 
         if df.empty:
-            return go.Figure(), html.Div("无数据")
+            return go.Figure(), html.Div("无数据"), make_source_footer(indicator_id)
 
         sigma_result = detect_3sigma(df)
         iqr_result = detect_iqr(df)
@@ -116,7 +119,7 @@ def register_callbacks(app):
 
         # 健康度矩阵（全量指标）
         matrix = _build_health_matrix()
-        return fig, matrix
+        return fig, matrix, make_source_footer(indicator_id)
 
 
 def _build_health_matrix():

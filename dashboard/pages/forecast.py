@@ -5,6 +5,7 @@ from dash import Input, Output, dcc, html
 from prophet import Prophet
 
 from analytics.forecasters import _detect_freq, _HOLIDAYS_DF
+from dashboard.components.source_footer import make_source_footer
 from data.data_service import get_data, get_indicator, load_indicators
 
 
@@ -26,6 +27,7 @@ def layout():
             dcc.Graph(id="forecast-yearly", style={"height": 200}),
             dcc.Graph(id="forecast-weekly", style={"height": 200}),
             dcc.Graph(id="forecast-residual", style={"height": 200}),
+            html.Div(id="forecast-source-footer"),
         ]),
         html.Div(className="chart-container", children=[
             html.Div("预测数值（未来 6 期）", className="chart-title"),
@@ -44,17 +46,18 @@ def register_callbacks(app):
     @app.callback(
         [Output("forecast-trend", "figure"), Output("forecast-yearly", "figure"),
          Output("forecast-weekly", "figure"), Output("forecast-residual", "figure"),
-         Output("forecast-table", "children")],
+         Output("forecast-table", "children"),
+         Output("forecast-source-footer", "children")],
         Input("forecast-indicator-selector", "value"),
     )
     def update_forecast(indicator_id: str):
-        """指标选择 → Prophet 分解 + 预测表"""
+        """指标选择 → Prophet 分解 + 预测表 + 来源标注"""
         df = get_data(indicator_id)
         ind = get_indicator(indicator_id)
         name = ind["name"] if ind else indicator_id
         if df.empty:
             ef = _empty_fig()
-            return ef, ef, ef, ef, html.Div("无数据")
+            return ef, ef, ef, ef, html.Div("无数据"), make_source_footer(indicator_id)
         try:
             freq = _detect_freq(df)
             prophet_df = df.rename(columns={"date": "ds", "value": "y"})
@@ -73,10 +76,10 @@ def register_callbacks(app):
             last_hist = df["date"].max()
             future_only = fcst[fcst["ds"] > pd.Timestamp(last_hist)]
             table = _build_forecast_table(future_only)
-            return trend_fig, yearly_fig, weekly_fig, residual_fig, table
+            return trend_fig, yearly_fig, weekly_fig, residual_fig, table, make_source_footer(indicator_id)
         except Exception:
             ef = _empty_fig()
-            return ef, ef, ef, ef, html.Div("预测失败")
+            return ef, ef, ef, ef, html.Div("预测失败"), make_source_footer(indicator_id)
 
 
 def _build_trend_chart(fcst: pd.DataFrame, name: str) -> go.Figure:
