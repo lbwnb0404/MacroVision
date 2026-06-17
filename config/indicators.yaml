@@ -1,5 +1,5 @@
 # MacroVision 经济指标定义
-# Phase 5: 增加实时数据源映射（AKShare / FRED）
+# Phase 6: 增加时效性信息（expected_day / source_label）
 # 频率: monthly / quarterly
 
 indicators:
@@ -11,6 +11,8 @@ indicators:
     description: 反映居民家庭购买的消费品和服务价格水平变动情况
     reference_line: ~
     yaxis: {title: 同比（%）}
+    expected_day: 9
+    source_label: 国家统计局
     live:
       source: akshare
       func: macro_china_cpi_monthly
@@ -24,6 +26,8 @@ indicators:
     description: 反映工业企业产品出厂价格变动趋势和程度
     reference_line: ~
     yaxis: {title: 同比（%）}
+    expected_day: 9
+    source_label: 国家统计局
     live:
       source: akshare
       func: macro_china_ppi
@@ -37,6 +41,8 @@ indicators:
     description: 反映制造业经济活动的月度调查指标，50 为荣枯分水岭
     reference_line: 50
     yaxis: {title: 指数}
+    expected_day: 1
+    source_label: 国家统计局
     live:
       source: akshare
       func: macro_china_pmi
@@ -50,6 +56,8 @@ indicators:
     description: 反映一个国家或地区经济规模的核心指标
     reference_line: ~
     yaxis: {title: 同比（%）}
+    expected_day: 15
+    source_label: 国家统计局
     live:
       source: akshare
       func: macro_china_gdp
@@ -63,6 +71,8 @@ indicators:
     description: 反映社会总需求和未来通胀压力的重要货币指标
     reference_line: ~
     yaxis: {title: 同比（%）}
+    expected_day: 12
+    source_label: 中国人民银行
     live:
       source: akshare
       func: macro_china_money_supply
@@ -76,6 +86,8 @@ indicators:
     description: 反映社会商品消费需求的活跃程度
     reference_line: ~
     yaxis: {title: 同比（%）}
+    expected_day: 15
+    source_label: 国家统计局
     live:
       source: akshare
       func: macro_china_consumer_goods_retail
@@ -89,6 +101,8 @@ indicators:
     description: 反映固定资产投资规模、速度、比例关系和使用方向
     reference_line: ~
     yaxis: {title: 累计同比（%）}
+    expected_day: 15
+    source_label: 国家统计局
     live:
       source: none
 
@@ -100,6 +114,8 @@ indicators:
     description: 反映一个国家对外贸易的总体规模
     reference_line: ~
     yaxis: {title: 同比（%）}
+    expected_day: 10
+    source_label: 海关总署
     live:
       source: akshare
       func: macro_china_trade_balance
@@ -113,6 +129,8 @@ indicators:
     description: 反映工业生产的运行状况和增长趋势
     reference_line: ~
     yaxis: {title: 同比（%）}
+    expected_day: 15
+    source_label: 国家统计局
     live:
       source: akshare
       func: macro_china_industrial_production_yoy
@@ -126,6 +144,8 @@ indicators:
     description: 反映城镇劳动力市场的就业与失业状况
     reference_line: ~
     yaxis: {title: 失业率（%）}
+    expected_day: 15
+    source_label: 国家统计局
     live:
       source: akshare
       func: macro_china_urban_unemployment
