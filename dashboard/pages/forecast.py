@@ -1,10 +1,10 @@
-"""预测中心页 — Prophet 分解四图联动 + 预测数值表"""
+"""预测中心页 — Prophet 分解四图联动 + 预测数值表 + 可调节预测期"""
 import pandas as pd
 import plotly.graph_objects as go
 from dash import Input, Output, dcc, html
 from prophet import Prophet
 
-from analytics.forecasters import _detect_freq, _HOLIDAYS_DF
+from analytics.forecasters import _detect_freq, _HOLIDAYS_DF, forecast as prophet_forecast
 from dashboard.components.source_footer import make_source_footer
 from data.data_service import get_data, get_indicator, load_indicators
 
@@ -19,7 +19,16 @@ def layout():
             html.Span("选择指标: ", style={"color": "#9ca3af", "marginRight": 10}),
             dcc.Dropdown(id="forecast-indicator-selector",
                 options=[{"label": ind["name"], "value": ind["id"]} for ind in load_indicators()],
-                value="cpi", clearable=False, style={"width": 350, "display": "inline-block"}),
+                value="cpi", clearable=False,
+                style={"width": 300, "display": "inline-block"}),
+            html.Span("预测期数: ", style={"color": "#9ca3af", "marginLeft": 20, "marginRight": 8}),
+            dcc.Dropdown(id="forecast-periods-selector",
+                options=[
+                    {"label": "6 个月", "value": 6},
+                    {"label": "12 个月", "value": 12},
+                    {"label": "24 个月", "value": 24},
+                ], value=12, clearable=False,
+                style={"width": 130, "display": "inline-block", "verticalAlign": "middle"}),
         ], style={"marginBottom": 20}),
         html.Div(className="chart-container", children=[
             html.Div("Prophet 分解", className="chart-title"),
@@ -30,7 +39,7 @@ def layout():
             html.Div(id="forecast-source-footer"),
         ]),
         html.Div(className="chart-container", children=[
-            html.Div("预测数值（未来 6 期）", className="chart-title"),
+            html.Div("预测数值", className="chart-title"),
             html.Div(id="forecast-table"),
         ]),
     ])
@@ -48,10 +57,11 @@ def register_callbacks(app):
          Output("forecast-weekly", "figure"), Output("forecast-residual", "figure"),
          Output("forecast-table", "children"),
          Output("forecast-source-footer", "children")],
-        Input("forecast-indicator-selector", "value"),
+        [Input("forecast-indicator-selector", "value"),
+         Input("forecast-periods-selector", "value")],
     )
-    def update_forecast(indicator_id: str):
-        """指标选择 → Prophet 分解 + 预测表 + 来源标注"""
+    def update_forecast(indicator_id: str, periods: int):
+        """指标选择 + 预测期数 → Prophet 分解 + 预测表 + 来源标注"""
         df = get_data(indicator_id)
         ind = get_indicator(indicator_id)
         name = ind["name"] if ind else indicator_id
@@ -67,27 +77,27 @@ def register_callbacks(app):
                 seasonality_mode="multiplicative", interval_width=0.80)
             model.add_country_holidays("CN")
             model.fit(prophet_df)
-            future = model.make_future_dataframe(periods=6, freq=freq)
+            future = model.make_future_dataframe(periods=periods, freq=freq)
             fcst = model.predict(future)
-            trend_fig = _build_trend_chart(fcst, name)
+            trend_fig = _build_trend_chart(fcst, name, periods)
             yearly_fig = _build_seasonal_chart(fcst, "yearly", name)
             weekly_fig = _build_seasonal_chart(fcst, "weekly", name)
             residual_fig = _build_residual_chart(fcst, prophet_df, name)
             last_hist = df["date"].max()
             future_only = fcst[fcst["ds"] > pd.Timestamp(last_hist)]
-            table = _build_forecast_table(future_only)
+            table = _build_forecast_table(future_only, df, last_hist, model, periods, freq)
             return trend_fig, yearly_fig, weekly_fig, residual_fig, table, make_source_footer(indicator_id)
         except Exception:
             ef = _empty_fig()
             return ef, ef, ef, ef, html.Div("预测失败"), make_source_footer(indicator_id)
 
 
-def _build_trend_chart(fcst: pd.DataFrame, name: str) -> go.Figure:
+def _build_trend_chart(fcst: pd.DataFrame, name: str, periods: int) -> go.Figure:
     """趋势分量图"""
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=fcst["ds"], y=fcst["trend"], mode="lines",
         name="趋势", line=dict(color="#00d4aa", width=2)))
-    fig.update_layout(title=f"{name} — 趋势", template="plotly_dark",
+    fig.update_layout(title=f"{name} — 趋势 ({periods}期)", template="plotly_dark",
         paper_bgcolor="#1a1f2e", plot_bgcolor="#1a1f2e",
         font=dict(color="#9ca3af", size=11),
         xaxis=dict(gridcolor="#2d3748"), yaxis=dict(gridcolor="#2d3748"),
@@ -132,18 +142,39 @@ def _build_residual_chart(fcst: pd.DataFrame, actual: pd.DataFrame, name: str) -
     return fig
 
 
-def _build_forecast_table(future_df: pd.DataFrame) -> html.Div:
-    """未来预测值表格"""
+def _build_forecast_table(future_df: pd.DataFrame, hist_df: pd.DataFrame,
+                          last_hist_date, model, periods: int, freq: str) -> html.Div:
+    """构建预测数值表（含实际值列 + 历史尾部对比）"""
     if future_df.empty:
         return html.Div("暂无预测数据")
+
+    # 合并实际值：查找历史数据中在预测期之后的实际数据点
+    hist_df = hist_df.copy()
+    hist_df["date"] = pd.to_datetime(hist_df["date"])
+    hist_after = hist_df[hist_df["date"] > pd.Timestamp(last_hist_date)]
+
     rows = []
     for _, row in future_df.iterrows():
-        rows.append(html.Tr([
-            html.Td(str(row["ds"].date())), html.Td(f"{row['yhat']:.2f}"),
-            html.Td(f"{row['yhat_lower']:.2f}"), html.Td(f"{row['yhat_upper']:.2f}"),
-        ]))
+        pred_date = row["ds"]
+        actual_val = None
+        if not hist_after.empty:
+            matched = hist_after[hist_after["date"] == pred_date]
+            if not matched.empty:
+                actual_val = matched["value"].iloc[0]
+
+        row_cells = [
+            html.Td(str(pred_date.date())),
+            html.Td(f"{actual_val:.2f}" if actual_val is not None else "—"),
+            html.Td(f"{row['yhat']:.2f}"),
+            html.Td(f"{row['yhat_lower']:.2f}"),
+            html.Td(f"{row['yhat_upper']:.2f}"),
+        ]
+        rows.append(html.Tr(row_cells))
+
     return html.Div(html.Table(className="forecast-table", children=[
-        html.Thead(html.Tr([html.Th("日期"), html.Th("预测值"),
-            html.Th("置信下限"), html.Th("置信上限")])),
+        html.Thead(html.Tr([
+            html.Th("日期"), html.Th("实际值"),
+            html.Th("预测值"), html.Th("置信下限"), html.Th("置信上限"),
+        ])),
         html.Tbody(rows),
     ]), style={"overflowX": "auto"})

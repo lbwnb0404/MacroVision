@@ -7,6 +7,7 @@ from dash import Input, Output, callback, dcc, html
 
 from analytics.descriptors import basic_stats, mom_change, yoy_change
 from analytics.forecasters import forecast as prophet_forecast
+from dashboard.components.event_annotations import add_event_lines
 from dashboard.components.source_footer import make_source_footer
 from dashboard.reports import generate_report
 from data.data_service import get_data, get_indicator, load_indicators
@@ -124,6 +125,9 @@ def register_callbacks(app):
             hovermode="x unified",
             legend=dict(orientation="h", y=1.1),
         )
+
+        # 叠加政策事件标注
+        fig = add_event_lines(fig, df)
 
         # 统计信息
         stats = basic_stats(df)

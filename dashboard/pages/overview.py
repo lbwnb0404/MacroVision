@@ -7,11 +7,12 @@ from loguru import logger
 from dashboard.components.source_footer import make_source_footer
 from data.data_service import get_all_data, get_data, get_indicator, load_indicators
 from data.geo.globe_renderer import create_globe
+from dashboard.components.event_annotations import add_event_lines
 
 
 def layout():
     """概览页布局：KPI 卡片 + 趋势图"""
-    indicators = load_indicators()[:6]
+    indicators = load_indicators()
     cards = []
     for ind in indicators:
         df = get_data(ind["id"])
@@ -158,6 +159,8 @@ def register_callbacks(app):
         ref = ind.get("reference_line")
         if ref:
             fig.add_hline(y=ref, line_dash="dash", line_color="#f59e0b", opacity=0.5)
+        # 叠加政策事件标注
+        fig = add_event_lines(fig, df)
         return fig, make_source_footer(indicator_id)
 
     # ── 3D 地球切换回调 ──
