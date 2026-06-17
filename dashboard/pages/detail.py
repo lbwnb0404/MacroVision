@@ -1,10 +1,13 @@
-"""指标详情页 — 单选指标 → 大图 + 预测线 + 置信区间 + 统计信息"""
+"""指标详情页 — 单选指标 → 大图 + 预测线 + 置信区间 + 统计信息 + PDF 导出"""
+import io
+import dash
 import pandas as pd
 import plotly.graph_objects as go
 from dash import Input, Output, callback, dcc, html
 
 from analytics.descriptors import basic_stats, mom_change, yoy_change
 from analytics.forecasters import forecast as prophet_forecast
+from dashboard.reports import generate_report
 from data.data_service import get_data, get_indicator, load_indicators
 
 
@@ -27,6 +30,12 @@ def layout():
                 clearable=False,
                 style={"width": 350, "display": "inline-block"},
             ),
+            html.Button("导出 PDF", id="detail-export-btn",
+                style={"marginLeft": 15, "padding": "6px 16px",
+                       "backgroundColor": "#00d4aa", "color": "#0b0f19",
+                       "border": "none", "borderRadius": 4, "cursor": "pointer",
+                       "fontWeight": 600, "display": "inline-block", "verticalAlign": "middle"}),
+            dcc.Download(id="detail-download"),
         ], style={"marginBottom": 20}),
         # 大图
         html.Div(
@@ -126,6 +135,21 @@ def register_callbacks(app):
         ]
 
         return fig, stats_cards
+
+    @app.callback(
+        Output("detail-download", "data"),
+        Input("detail-export-btn", "n_clicks"),
+        Input("detail-indicator-selector", "value"),
+        prevent_initial_call=True,
+    )
+    def export_pdf(n_clicks, indicator_id):
+        """导出当前指标 PDF 报告"""
+        if not n_clicks:
+            return dash.no_update
+        pdf_path = generate_report(indicator_id)
+        if pdf_path and pdf_path.exists():
+            return dcc.send_file(str(pdf_path))
+        return html.Div("导出失败，请查看日志")
 
 
 def _stat_card(label: str, value: str):

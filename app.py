@@ -107,5 +107,10 @@ def _page_404():
 
 
 if __name__ == "__main__":
+    # Debug 模式下避免调度器重复启动
+    import os
+    if not os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+        from data.scheduler import start_scheduler
+        start_scheduler(interval_minutes=30)
     logger.info("启动 Dash 开发服务器 http://127.0.0.1:8050")
     app.run(debug=True, host="127.0.0.1", port=8050)
