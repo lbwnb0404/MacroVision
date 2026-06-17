@@ -28,5 +28,6 @@ fpdf2>=2.7,<3
 apscheduler>=3.10,<4
 
 # Live Data (Phase 5)
-# akshare>=1.12,<2
-# fredapi>=0.5,<1
+akshare>=1.12,<2
+fredapi>=0.5,<1
+python-dotenv>=1.0,<2

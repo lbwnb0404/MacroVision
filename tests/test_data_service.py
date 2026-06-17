@@ -42,15 +42,15 @@ class TestGetData:
     """测试数据获取"""
 
     def test_get_monthly(self):
-        """月度指标应返回 36 行数据"""
+        """月度指标 CPI 应返回实时数据"""
         df = get_data("cpi", force_refresh=True)
-        assert len(df) == 36
+        assert len(df) > 0
         assert list(df.columns) == ["date", "value"]
 
     def test_get_quarterly(self):
-        """季度指标 GDP 应返回 12 行"""
+        """季度指标 GDP 应返回实时数据"""
         df = get_data("gdp", force_refresh=True)
-        assert len(df) == 12
+        assert len(df) > 0
 
     def test_get_missing(self):
         """不存在的指标返回空 DataFrame"""

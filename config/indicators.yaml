@@ -1,5 +1,5 @@
 # MacroVision 经济指标定义
-# Phase 1: 首批 10 个核心指标
+# Phase 5: 增加实时数据源映射（AKShare / FRED）
 # 频率: monthly / quarterly
 
 indicators:
@@ -11,6 +11,10 @@ indicators:
     description: 反映居民家庭购买的消费品和服务价格水平变动情况
     reference_line: ~
     yaxis: {title: 同比（%）}
+    live:
+      source: akshare
+      func: macro_china_cpi_monthly
+      col_value: 数值
 
   - id: ppi
     name: 工业生产者出厂价格指数
@@ -20,6 +24,10 @@ indicators:
     description: 反映工业企业产品出厂价格变动趋势和程度
     reference_line: ~
     yaxis: {title: 同比（%）}
+    live:
+      source: akshare
+      func: macro_china_ppi
+      col_value: 数值
 
   - id: pmi
     name: 制造业采购经理指数
@@ -29,6 +37,10 @@ indicators:
     description: 反映制造业经济活动的月度调查指标，50 为荣枯分水岭
     reference_line: 50
     yaxis: {title: 指数}
+    live:
+      source: akshare
+      func: macro_china_pmi
+      col_value: 制造业-指数
 
   - id: gdp
     name: 国内生产总值
@@ -38,6 +50,10 @@ indicators:
     description: 反映一个国家或地区经济规模的核心指标
     reference_line: ~
     yaxis: {title: 同比（%）}
+    live:
+      source: akshare
+      func: macro_china_gdp
+      col_value: 数值
 
   - id: m2
     name: 广义货币供应量
@@ -47,6 +63,10 @@ indicators:
     description: 反映社会总需求和未来通胀压力的重要货币指标
     reference_line: ~
     yaxis: {title: 同比（%）}
+    live:
+      source: akshare
+      func: macro_china_money_supply
+      col_value: 数值
 
   - id: retail_sales
     name: 社会消费品零售总额
@@ -56,6 +76,10 @@ indicators:
     description: 反映社会商品消费需求的活跃程度
     reference_line: ~
     yaxis: {title: 同比（%）}
+    live:
+      source: akshare
+      func: macro_china_consumer_goods_retail
+      col_value: 数值
 
   - id: fai
     name: 固定资产投资
@@ -65,6 +89,8 @@ indicators:
     description: 反映固定资产投资规模、速度、比例关系和使用方向
     reference_line: ~
     yaxis: {title: 累计同比（%）}
+    live:
+      source: none
 
   - id: trade
     name: 进出口总额
@@ -74,6 +100,10 @@ indicators:
     description: 反映一个国家对外贸易的总体规模
     reference_line: ~
     yaxis: {title: 同比（%）}
+    live:
+      source: akshare
+      func: macro_china_trade_balance
+      col_value: 数值
 
   - id: iav
     name: 工业增加值
@@ -83,6 +113,10 @@ indicators:
     description: 反映工业生产的运行状况和增长趋势
     reference_line: ~
     yaxis: {title: 同比（%）}
+    live:
+      source: akshare
+      func: macro_china_industrial_production_yoy
+      col_value: 数值
 
   - id: unemployment
     name: 城镇调查失业率
@@ -92,3 +126,7 @@ indicators:
     description: 反映城镇劳动力市场的就业与失业状况
     reference_line: ~
     yaxis: {title: 失业率（%）}
+    live:
+      source: akshare
+      func: macro_china_urban_unemployment
+      col_value: 数值
