@@ -31,3 +31,6 @@ apscheduler>=3.10,<4
 akshare>=1.12,<2
 fredapi>=0.5,<1
 python-dotenv>=1.0,<2
+
+# 3D Visualization (Phase 7)
+pydeck>=0.9,<1
