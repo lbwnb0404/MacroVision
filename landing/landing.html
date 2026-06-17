@@ -75,11 +75,6 @@
 <div class="footer">数据来源：国家统计局 · 中国人民银行 · 海关总署</div>
 
 <script src="/js/three.min.js"></script>
-<script src="/js/CopyShader.js"></script>
-<script src="/js/EffectComposer.js"></script>
-<script src="/js/ShaderPass.js"></script>
-<script src="/js/RenderPass.js"></script>
-<script src="/js/UnrealBloomPass.js"></script>
 <script>
 (function() {
   // ── 场景 ──
@@ -93,7 +88,6 @@
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.toneMapping = THREE.ReinhardToneMapping;
   document.body.prepend(renderer.domElement);
 
   // ── 粒子系统 (8000) ──
@@ -179,18 +173,6 @@
   dirLight2.position.set(-10, -5, -10);
   scene.add(dirLight2);
 
-  // ── 后处理 Bloom ──
-  var composer = new THREE.EffectComposer(renderer);
-  composer.addPass(new THREE.RenderPass(scene, camera));
-
-  var bloomPass = new THREE.UnrealBloomPass(
-    new THREE.Vector2(window.innerWidth, window.innerHeight),
-    0.6,   // strength
-    0.2,   // radius
-    0.1    // threshold
-  );
-  composer.addPass(bloomPass);
-
   // ── 鼠标交互 ──
   var mouseX = 0, mouseY = 0;
   var targetRotX = 0, targetRotY = 0;
@@ -236,10 +218,9 @@
     camera.position.y = targetRotX * 2;
     camera.lookAt(0, 0, 0);
 
-    composer.render();
+    renderer.render(scene, camera);
   }
   animate();
-
   // ── 响应式 ──
   window.addEventListener('resize', function() {
     var w = window.innerWidth;
@@ -247,7 +228,6 @@
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
-    composer.setSize(w, h);
   });
 
 })();
