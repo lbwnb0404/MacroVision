@@ -1,5 +1,5 @@
 """MacroVision — 宏观经济智能仪表盘入口
-Phase 7: 粒子着陆页(/) + 仪表盘(/dashboard) + 侧边栏隐藏
+Phase 7: 着陆页(/)独立Flask路由 + 仪表盘(/dashboard/)Dash路由
 """
 import sys
 from pathlib import Path
@@ -25,11 +25,25 @@ logger.add(
 )
 logger.info("MacroVision 启动中……")
 
-# ── Dash 应用 ──
+# ── Dash 应用（仅负责 /dashboard/）──
 app = Dash(__name__, title="MacroVision",
            assets_folder=ROOT / "dashboard" / "assets",
+           routes_pathname_prefix="/dashboard/",
            suppress_callback_exceptions=True)
 server = app.server
+
+# ── Flask 路由：着陆页（/）独立于 Dash ──
+@server.route("/")
+def _serve_landing():
+    return (ROOT / "landing" / "landing.html").read_text(encoding="utf-8")
+
+# ── Flask 路由：Three.js 静态文件 ──
+@server.route("/js/<path:filename>")
+def _serve_threejs(filename):
+    filepath = ROOT / "landing" / "js" / filename
+    if filepath.exists():
+        return filepath.read_bytes(), 200, {"Content-Type": "application/javascript"}
+    return "Not found", 404
 
 # ── 注册页面回调 ──
 from dashboard.pages import register_all_callbacks  # noqa: E402
@@ -37,7 +51,7 @@ register_all_callbacks(app)
 
 # ── 布局 ──
 SIDEBAR_PAGES = [
-    ("/dashboard", "📊 概览", "overview"),
+    ("/dashboard/", "📊 概览", "overview"),
     ("/dashboard/detail", "📈 详情", "detail"),
     ("/dashboard/forecast", "🔮 预测", "forecast"),
     ("/dashboard/compare", "📊 对比", "compare"),
@@ -45,45 +59,27 @@ SIDEBAR_PAGES = [
     ("/dashboard/datasource", "🗄 数据源", "datasource"),
 ]
 
-LANDING_HTML = (ROOT / "landing" / "landing.html").read_text(encoding="utf-8")
-
 from dashboard.pages import datasource, overview, detail, forecast, compare, anomaly  # noqa: E402
 from data.freshness import get_freshness_summary, refresh_all  # noqa: E402
 
 app.layout = html.Div([
     dcc.Location(id="url", refresh=False),
-    dcc.Store(id="nav-store"),
     html.Div(id="app-content"),
-    # postMessage 监听: iframe 发来的导航指令
-    html.Script("""
-window.addEventListener('message', function(e){
-  if(e.data && e.data.action === 'enter') window.location.href='/dashboard';
-  if(e.data && e.data.action === 'globe') window.location.href='/dashboard#globe';
-});
-"""),
 ])
 
 
 @app.callback(Output("app-content", "children"), Input("url", "pathname"))
-def render_app(pathname: str):
-    """顶级路由: / → 着陆页 | /dashboard/* → 仪表盘"""
-    if not pathname:
-        pathname = "/"
-    if pathname == "/":
-        return html.Iframe(
-            srcDoc=LANDING_HTML,
-            style={"width": "100vw", "height": "100vh", "border": "none",
-                   "position": "fixed", "top": 0, "left": 0, "zIndex": 9999},
-        )
-    if pathname.startswith("/dashboard"):
-        return _dashboard_layout()
-    return _page_404()
+def render_dashboard(pathname: str):
+    """仪表盘路由: /dashboard/* → 对应页面"""
+    if not pathname or pathname == "/":
+        # 不应该到达这里，Dash 只处理 /dashboard/
+        return html.Div("请打开 <a href='/'>着陆页</a>")
+    return _dashboard_layout()
 
 
 def _dashboard_layout():
     """仪表盘完整布局: 状态条 + 侧边栏 + 内容区"""
     return html.Div([
-        # 全局顶部状态条
         html.Header(className="global-status-bar", children=[
             html.Div(id="global-health-dot", className="status-dot",
                      style={"backgroundColor": "#00d4aa"}),
@@ -96,11 +92,8 @@ def _dashboard_layout():
             html.Button("🔄 刷新数据", id="global-refresh-btn",
                         className="refresh-btn", n_clicks=0),
         ]),
-        # 主体区域
         html.Div(className="dashboard-container", children=[
-            # 侧边栏触发区 (不可见, 感应鼠标)
             html.Div(className="sidebar-trigger"),
-            # 侧边栏导航
             html.Nav(className="sidebar", children=[
                 html.Div("MV", className="sidebar-logo"),
                 html.Ul(className="sidebar-nav", children=[
@@ -109,7 +102,6 @@ def _dashboard_layout():
                     for href, label, key in SIDEBAR_PAGES
                 ]),
             ]),
-            # 主内容区
             html.Main(id="page-content", className="main-content",
                       children=html.Div(className="page-header",
                                         children=[html.H1("宏观经济概览"),
@@ -123,7 +115,7 @@ def _dashboard_layout():
 def route_dashboard_page(pathname: str):
     """仪表盘子路由: /dashboard/* → 对应页面"""
     page_map = {
-        "/dashboard": overview.layout,
+        "/dashboard/": overview.layout,
         "/dashboard/detail": detail.layout,
         "/dashboard/forecast": forecast.layout,
         "/dashboard/compare": compare.layout,
@@ -139,14 +131,12 @@ def route_dashboard_page(pathname: str):
 
 
 def _page_404():
-    """404 页面"""
     return html.Div(className="page-header",
                     children=[html.H1("404 — 页面未找到"),
                               html.P("请使用侧边导航切换到有效页面")])
 
 
 # ── 全局时效性状态条回调 ──
-
 @app.callback(
     [Output("global-health-dot", "style"),
      Output("global-health-text", "children"),
@@ -155,7 +145,6 @@ def _page_404():
     Input("global-poll", "n_intervals"),
 )
 def update_global_status(_):
-    """每 60 秒轮询全局时效性汇总"""
     try:
         summary = get_freshness_summary()
     except Exception as exc:
@@ -177,7 +166,6 @@ def update_global_status(_):
     prevent_initial_call=True,
 )
 def trigger_manual_refresh(n_clicks):
-    """点击刷新按钮 → 后端并行刷新"""
     try:
         refresh_all()
         return "✅ 已刷新", False
