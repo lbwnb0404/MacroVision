@@ -34,3 +34,4 @@ data/storage/*.sqlite
 
 # Dash
 .dash_cache/
+=3.*
