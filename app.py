@@ -25,6 +25,11 @@ logger.add(
 )
 logger.info("MacroVision 启动中……")
 
+# ── 避免 favicon 404/500 ──
+@server.route("/favicon.ico")
+def _favicon():
+    return "", 204
+
 # ── Dash 应用（仅负责 /dashboard/）──
 app = Dash(__name__, title="MacroVision",
            assets_folder=ROOT / "dashboard" / "assets",
