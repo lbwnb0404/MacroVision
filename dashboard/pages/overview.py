@@ -105,7 +105,7 @@ def layout():
                         color="#00d4aa",
                         children=html.Iframe(
                             id="globe-iframe",
-                            srcdoc=create_globe("global"),
+                            srcDoc=create_globe("global"),
                             style={"width": "100%", "height": "100%", "border": "none"},
                         ),
                     ),
@@ -163,7 +163,7 @@ def register_callbacks(app):
     # ── 3D 地球切换回调 ──
 
     @app.callback(
-        [Output("globe-iframe", "srcdoc"),
+        [Output("globe-iframe", "srcDoc"),
          Output("globe-btn-global", "className"),
          Output("globe-btn-china", "className"),
          Output("globe-detail-panel", "children")],

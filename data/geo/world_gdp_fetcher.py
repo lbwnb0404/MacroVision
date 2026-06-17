@@ -86,8 +86,14 @@ def _fetch_from_world_bank() -> pd.DataFrame:
             if entry.get("value") is None:
                 continue
             country = entry.get("country", {})
+            cid = country.get("id", "") or ""
+            # 用内置 ISO2→ISO3 映射判断是否为国家：能映射的就是国家
+            from data.geo.geo_utils import _build_iso2_to_iso3
+            iso2_map = _build_iso2_to_iso3()
+            if not cid or len(cid) != 2 or not cid.isalpha() or cid.upper() not in iso2_map:
+                continue
             records.append({
-                "country_code": country.get("iso2Code", ""),
+                "country_code": cid,
                 "country_name": country.get("value", ""),
                 "year": int(entry["date"]),
                 "gdp_value": float(entry["value"]),
