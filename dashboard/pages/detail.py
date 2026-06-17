@@ -1,0 +1,139 @@
+"""指标详情页 — 单选指标 → 大图 + 预测线 + 置信区间 + 统计信息"""
+import pandas as pd
+import plotly.graph_objects as go
+from dash import Input, Output, callback, dcc, html
+
+from analytics.descriptors import basic_stats, mom_change, yoy_change
+from analytics.forecasters import forecast as prophet_forecast
+from data.data_service import get_data, get_indicator, load_indicators
+
+
+def layout():
+    """详情页布局"""
+    return html.Div([
+        html.Div(
+            className="page-header",
+            children=[
+                html.H1("指标详情"),
+                html.P("选择指标查看详细趋势、预测与统计信息"),
+            ],
+        ),
+        html.Div([
+            html.Span("选择指标: ", style={"color": "#9ca3af", "marginRight": 10}),
+            dcc.Dropdown(
+                id="detail-indicator-selector",
+                options=[{"label": ind["name"], "value": ind["id"]} for ind in load_indicators()],
+                value="cpi",
+                clearable=False,
+                style={"width": 350, "display": "inline-block"},
+            ),
+        ], style={"marginBottom": 20}),
+        # 大图
+        html.Div(
+            className="chart-container",
+            children=[dcc.Graph(id="detail-main-chart", style={"height": 450})],
+        ),
+        # 统计信息
+        html.Div(
+            className="chart-container",
+            children=[
+                html.Div("统计信息", className="chart-title"),
+                html.Div(id="detail-stats", className="stats-grid"),
+            ],
+        ),
+    ])
+
+
+def register_callbacks(app):
+    """注册详情页回调"""
+
+    @app.callback(
+        [Output("detail-main-chart", "figure"),
+         Output("detail-stats", "children")],
+        Input("detail-indicator-selector", "value"),
+    )
+    def update_detail(indicator_id: str):
+        """更新主图 + 统计信息"""
+        df = get_data(indicator_id)
+        ind = get_indicator(indicator_id)
+        name = ind["name"] if ind else indicator_id
+        unit = ind.get("unit", "")
+
+        if df.empty:
+            return go.Figure(), html.Div("无数据")
+
+        # 预测
+        forecast_result = prophet_forecast(df, periods=6)
+
+        # 绘图
+        fig = go.Figure()
+        # 历史数据
+        fig.add_trace(go.Scatter(
+            x=df["date"], y=df["value"],
+            mode="lines+markers",
+            name="历史",
+            line=dict(color="#00d4aa", width=2),
+            marker=dict(size=4),
+        ))
+        if not forecast_result.empty:
+            last_hist = df["date"].max()
+            future = forecast_result[forecast_result["date"] > last_hist]
+            if not future.empty:
+                # 置信区间
+                fig.add_trace(go.Scatter(
+                    x=list(future["date"]) + list(future["date"][::-1]),
+                    y=list(future["置信上限"]) + list(future["置信下限"][::-1]),
+                    fill="toself",
+                    fillcolor="rgba(0, 212, 170, 0.15)",
+                    line=dict(width=0),
+                    name="80% 置信区间",
+                    showlegend=True,
+                ))
+                # 预测线
+                fig.add_trace(go.Scatter(
+                    x=future["date"], y=future["预测值"],
+                    mode="lines+markers",
+                    name="预测",
+                    line=dict(color="#f59e0b", width=2, dash="dash"),
+                    marker=dict(size=4, color="#f59e0b"),
+                ))
+
+        fig.update_layout(
+            title=f"{name} — 历史与预测",
+            template="plotly_dark",
+            paper_bgcolor="#1a1f2e",
+            plot_bgcolor="#1a1f2e",
+            font=dict(color="#e5e7eb"),
+            xaxis=dict(title="日期", gridcolor="#2d3748"),
+            yaxis=dict(title=unit, gridcolor="#2d3748"),
+            margin=dict(l=40, r=20, t=40, b=40),
+            hovermode="x unified",
+            legend=dict(orientation="h", y=1.1),
+        )
+
+        # 统计信息
+        stats = basic_stats(df)
+        mom = mom_change(df)
+        yoy = yoy_change(df)
+
+        stats_cards = [
+            _stat_card("均值", f"{stats.get('均值', '--')}"),
+            _stat_card("标准差", f"{stats.get('标准差', '--')}"),
+            _stat_card("最新值", f"{stats.get('最新值', '--')}"),
+            _stat_card("最新环比", f"{mom['环比(%)'].iloc[-1]:+.2f}%" if not mom.empty else "--"),
+            _stat_card("最新同比", f"{yoy['同比(%)'].iloc[-1]:+.2f}%" if not yoy.empty else "--"),
+            _stat_card("样本量", f"{stats.get('样本量', 0)}"),
+        ]
+
+        return fig, stats_cards
+
+
+def _stat_card(label: str, value: str):
+    """统计信息小卡片"""
+    return html.Div(
+        className="stat-card",
+        children=[
+            html.Div(label, className="stat-label"),
+            html.Div(value, className="stat-value"),
+        ],
+    )
