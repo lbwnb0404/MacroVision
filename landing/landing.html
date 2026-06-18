@@ -13,36 +13,44 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Ar
 .scroll-container{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
 .screen{height:100vh;scroll-snap-align:start;display:flex;align-items:center;padding:0 60px;position:relative;overflow:hidden}
 .screen-content{width:100%;max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+/* ── 背景网格 ── */
+.bg-grid{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.012) 0px,transparent 1px,transparent 40px),repeating-linear-gradient(90deg,rgba(255,255,255,0.012) 0px,transparent 1px,transparent 40px)}
 /* ── 顶部导航 ── */
-.top-nav{position:fixed;top:0;left:0;width:100vw;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px 40px;max-width:1280px;margin:0 auto;left:50%;transform:translateX(-50%)}
+.top-nav{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100vw;max-width:1280px;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:linear-gradient(180deg,rgba(10,10,10,0.8) 0%,transparent 100%)}
 .top-nav .logo{font-size:1.1rem;font-weight:600;color:#fff;letter-spacing:.05em}
 .top-nav .nav-links{display:flex;gap:24px;align-items:center}
 .top-nav .nav-links a{color:rgba(255,255,255,0.5);text-decoration:none;font-size:.85rem;transition:color .3s;cursor:pointer}
 .top-nav .nav-links a:hover{color:#fff}
 .top-nav .nav-links .enter-link{color:#0071e3;font-weight:500}
 .top-nav .nav-links .enter-link:hover{color:#3b9eff}
+/* ── 进度条 ── */
+.progress-bar{position:fixed;right:48px;top:50%;transform:translateY(-50%);width:2px;height:80px;z-index:100;background:rgba(255,255,255,0.06)}
+.progress-fill{width:100%;height:0%;background:#0071e3;transition:height .1s}
+.progress-text{position:fixed;right:48px;top:calc(50% + 50px);font-size:.65rem;color:rgba(255,255,255,0.2);z-index:100;letter-spacing:.1em}
 /* ── 脚印数字 ── */
-.footprint{position:absolute;font-size:8rem;font-weight:200;color:rgba(255,255,255,0.03);pointer-events:none;user-select:none}
+.footprint{position:absolute;font-size:8rem;font-weight:200;color:rgba(255,255,255,0.03);pointer-events:none;user-select:none;z-index:1}
 /* ── 第1屏 ── */
-#bg-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
-.s1{justify-content:center;flex-direction:column;text-align:center;z-index:1}
-.s1 .title{font-weight:200;letter-spacing:.12em;font-size:clamp(3rem,5vw,5rem);color:#fff;margin-bottom:.5rem;position:relative;z-index:2}
-.s1 .subtitle{opacity:.5;font-weight:300;font-size:clamp(1rem,1.5vw,1.4rem);letter-spacing:.1em;margin-bottom:2.5rem;position:relative;z-index:2}
-.btn-primary{padding:14px 40px;border-radius:50px;background:#0071e3;border:none;color:#fff;font-size:1rem;font-weight:500;cursor:pointer;text-decoration:none;transition:all .3s;position:relative;z-index:2;display:inline-block}
+#bg-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
+.s1{justify-content:center;flex-direction:column;text-align:center;z-index:2}
+.s1 .title{font-weight:200;letter-spacing:.12em;font-size:clamp(3rem,5vw,5rem);color:#fff;margin-bottom:.5rem;position:relative;z-index:3}
+.s1 .subtitle{opacity:.5;font-weight:300;font-size:clamp(1rem,1.5vw,1.4rem);letter-spacing:.1em;margin-bottom:2.5rem;position:relative;z-index:3}
+.btn-primary{padding:14px 40px;border-radius:50px;background:#0071e3;border:none;color:#fff;font-size:1rem;font-weight:500;cursor:pointer;text-decoration:none;transition:all .3s;position:relative;z-index:3;display:inline-block}
 .btn-primary:hover{background:#0077ed;transform:translateY(-1px)}
 .btn-primary:active{transform:scale(0.97)}
-.scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:rgba(255,255,255,0.25);font-size:.7rem;letter-spacing:.1em;z-index:2}
+.scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:rgba(255,255,255,0.25);font-size:.7rem;letter-spacing:.1em;z-index:3}
 .scroll-hint .arrow{width:18px;height:18px;border-right:2px solid rgba(255,255,255,0.25);border-bottom:2px solid rgba(255,255,255,0.25);transform:rotate(45deg);animation:bounce 2s infinite}
 @keyframes bounce{0%,100%{transform:rotate(45deg) translateY(0)}50%{transform:rotate(45deg) translateY(8px)}}
-/* ── 内容屏共用 ── */
-.s2,.s3,.s4{background:#0a0a0a}
+/* ── 内容屏光晕 ── */
+.s2{background:radial-gradient(ellipse at 30% 50%,rgba(0,113,227,0.02) 0%,#0a0a0a 60%)}
+.s3{background:radial-gradient(ellipse at 70% 50%,rgba(0,212,170,0.015) 0%,#0a0a0a 60%)}
+.s4{background:radial-gradient(ellipse at 30% 50%,rgba(0,113,227,0.02) 0%,#0a0a0a 60%)}
 .s2 .left,.s4 .left{flex:0 0 45%}
 .s3 .left{flex:0 0 40%}
 .s2 .right,.s3 .right,.s4 .right{flex:0 0 50%}
 .section-title{font-size:2.8rem;font-weight:300;margin-bottom:.5rem;letter-spacing:.02em}
 .section-desc{font-size:1.1rem;font-weight:300;opacity:.6;line-height:1.7;max-width:500px}
 /* ── 第2屏卡片 ── */
-.s2-cards{display:flex;flex-direction:column;gap:20px}
+.s2-cards{display:flex;flex-direction:column;gap:20px;transition:transform .1s}
 .s2-card{width:240px;padding:18px 22px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);transition:border-color .3s}
 .s2-card:hover{border-color:rgba(0,113,227,0.3)}
 .s2-card .c-title{font-size:.9rem;font-weight:400;opacity:.7;margin-bottom:4px}
@@ -58,19 +66,22 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Ar
 /* ── 第5屏 ── */
 .s5{justify-content:center;flex-direction:column;text-align:center;background:radial-gradient(ellipse at center,rgba(0,113,227,0.04) 0%,#0a0a0a 70%)}
 .s5 .stitle{font-weight:200;font-size:clamp(1.8rem,3vw,2.5rem);margin-bottom:2rem;letter-spacing:.02em}
-.btn-final{padding:16px 48px;border-radius:50px;background:#0071e3;border:none;color:#fff;font-size:1.1rem;font-weight:500;cursor:pointer;text-decoration:none;display:inline-block;transition:all .3s}
+.btn-final{padding:16px 48px;border-radius:50px;background:#0071e3;border:none;color:#fff;font-size:1.1rem;font-weight:500;cursor:pointer;text-decoration:none;display:inline-block;transition:all .3s;animation:pulse-ring 2s infinite}
 .btn-final:hover{background:#0077ed;transform:scale(1.02)}
 .btn-final:active{transform:scale(0.97)}
+@keyframes pulse-ring{0%{box-shadow:0 0 0 0 rgba(0,113,227,0.4)}70%{box-shadow:0 0 0 20px rgba(0,113,227,0)}100%{box-shadow:0 0 0 0 rgba(0,113,227,0)}}
 .copyright{position:absolute;bottom:24px;right:32px;font-size:.7rem;color:rgba(255,255,255,0.2)}
 /* ── GSAP 初始态 ── */
 .anim-title,.anim-desc{opacity:0;transform:translateY(20px)}
-.anim-card2{opacity:0;transform:translateX(60px)}
-.anim-tag2{opacity:0;transform:scale(0.9)}
-.anim-stat{opacity:0;transform:translateY(20px)}
+.fp{opacity:0;transform:scale(0)}
+.anim-card2{opacity:0;transform:translateX(80px)}
+.anim-tag2{opacity:0;transform:scale(0.8) rotate(-5deg)}
+.anim-stat{opacity:0;transform:scale(0.5)}
 .anim-btn2{opacity:0;transform:scale(0.9)}
 </style>
 </head>
 <body>
+<div class="bg-grid" id="bgGrid"></div>
 <div class="top-nav">
   <span class="logo">MacroVision</span>
   <div class="nav-links">
@@ -80,6 +91,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Ar
     <a href="/dashboard/" class="enter-link">⚡ 进入</a>
   </div>
 </div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="progress-text" id="progressText">1 / 5</div>
 <div class="scroll-container" id="scrollContainer">
   <section class="screen s1">
     <canvas id="bg-canvas"></canvas>
@@ -90,13 +103,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Ar
   </section>
   <section class="screen s2">
     <div class="screen-content">
-      <span class="footprint" style="top:20px;left:0">01</span>
+      <span class="footprint fp" id="fp1">01</span>
       <div class="left">
-        <div class="section-title anim-title">数据采集</div>
-        <div class="section-desc anim-desc">接入国家统计局、中国人民银行、海关总署三大官方数据源，覆盖 16 个核心宏观经济指标。</div>
+        <div class="section-title anim-title" id="s2t">数据采集</div>
+        <div class="section-desc anim-desc" id="s2d">接入国家统计局、中国人民银行、海关总署三大官方数据源，覆盖 16 个核心宏观经济指标。</div>
       </div>
       <div class="right">
-        <div class="s2-cards">
+        <div class="s2-cards" id="s2cards">
           <div class="s2-card anim-card2"><div class="c-title">国家统计局</div><div class="c-desc">CPI · PMI · GDP · 工业 · 零售</div></div>
           <div class="s2-card anim-card2"><div class="c-title">中国人民银行</div><div class="c-desc">M2 · LPR 利率 · 汇率中间价</div></div>
           <div class="s2-card anim-card2"><div class="c-title">海关总署</div><div class="c-desc">进出口贸易差额 · 同比增速</div></div>
@@ -106,7 +119,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Ar
   </section>
   <section class="screen s3">
     <div class="screen-content">
-      <span class="footprint" style="bottom:20px;right:0">02</span>
+      <span class="footprint fp" id="fp2">02</span>
       <div class="left">
         <div class="tag-grid">
           <div class="t anim-tag2">Prophet</div>
@@ -116,62 +129,124 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Ar
         </div>
       </div>
       <div class="right">
-        <div class="section-title anim-title">智能分析</div>
-        <div class="section-desc anim-desc">Prophet 时序预测 · VAR 向量自回归 · 格兰杰因果检验 · 3σ 异常检测，内置多种计量模型一键运行。</div>
+        <div class="section-title anim-title" id="s3t">智能分析</div>
+        <div class="section-desc anim-desc" id="s3d">Prophet 时序预测 · VAR 向量自回归 · 格兰杰因果检验 · 3σ 异常检测，内置多种计量模型一键运行。</div>
       </div>
     </div>
   </section>
   <section class="screen s4">
     <div class="screen-content">
-      <span class="footprint" style="top:20px;left:0">03</span>
+      <span class="footprint fp" id="fp3">03</span>
       <div class="left">
-        <div class="section-title anim-title">可视化展示</div>
-        <div class="section-desc anim-desc">Plotly Dash 交互式仪表盘 · 暗色 Bloomberg 风格 · 日期范围自由筛选 · 鼠标悬停查看精确数值。</div>
+        <div class="section-title anim-title" id="s4t">可视化展示</div>
+        <div class="section-desc anim-desc" id="s4d">Plotly Dash 交互式仪表盘 · 暗色 Bloomberg 风格 · 日期范围自由筛选 · 鼠标悬停查看精确数值。</div>
       </div>
       <div class="right">
         <div class="stat-list">
-          <div class="stat-item anim-stat"><div class="num">16</div><div class="label">经济指标</div></div>
-          <div class="stat-item anim-stat"><div class="num">8</div><div class="label">分析页面</div></div>
-          <div class="stat-item anim-stat"><div class="num">∞</div><div class="label">实时更新</div></div>
+          <div class="stat-item anim-stat"><div class="num" id="num1">0</div><div class="label">经济指标</div></div>
+          <div class="stat-item anim-stat"><div class="num" id="num2">0</div><div class="label">分析页面</div></div>
+          <div class="stat-item anim-stat"><div class="num" id="num3">∞</div><div class="label">实时更新</div></div>
         </div>
       </div>
     </div>
   </section>
   <section class="screen s5">
-    <div class="stitle anim-title">准备好探索中国经济数据了吗？</div>
+    <div class="stitle anim-title" id="s5t">准备好探索中国经济数据了吗？</div>
     <a class="btn-final anim-btn2" href="/dashboard/">⚡ 进入仪表盘</a>
     <div class="copyright">© 2025 MacroVision</div>
   </section>
 </div>
 <script>
-(function(){var c=document.getElementById('bg-canvas'),ctx=c.getContext('2d');
-var W,H,pts=[],mx=-999,my=-999,COUNT=300;
+// ── 进度条 ──
+(function(){var c=document.getElementById('scrollContainer'),pf=document.getElementById('progressFill'),pt=document.getElementById('progressText');
+c.addEventListener('scroll',function(){var t=c.scrollTop,m=c.scrollHeight-c.clientHeight,r=Math.min(Math.max(t/m,0),1);pf.style.height=(r*100)+'%';pt.textContent=Math.ceil(r*5)+' / 5'})})();
+
+// ── 500 粒子系统 ──
+(function(){var c=document.getElementById('bg-canvas'),ctx=c.getContext('2d'),W,H,pts=[],mx=-999,my=-999,COUNT=500,scrollY=0,lastScrollY=0;
 function resize(){W=c.width=innerWidth;H=c.height=innerHeight}
 resize();addEventListener('resize',resize);
 addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY});
-for(var i=0;i<COUNT;i++){pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,r:1+Math.random()*3,a:.5+Math.random()*.5})}
+// particle colors by scroll ratio
+function particleColor(ratio){
+  if(ratio<0.2)return '#0071e3';
+  if(ratio<0.4)return '#4A9EFF';
+  if(ratio<0.6)return '#00d4aa';
+  if(ratio<0.8)return '#7ec8ff';
+  return '#0071e3';
+}
+function particleAlpha(ratio){return ratio>0.8?0.2*(1-(ratio-0.8)/0.2):0.3+0.4*Math.min(ratio/0.8,1)}
+for(var i=0;i<COUNT;i++){
+  var isLine=Math.random()<0.3;
+  pts.push({x:Math.random()*W,y:Math.random()*H,
+    vx:0.1+Math.random()*0.2,vy:0.2+Math.random()*0.3,
+    size:isLine?4+Math.random()*6:1+Math.random()*2,
+    a:0.3+Math.random()*0.4,speed:0.2+Math.random()*0.6,
+    type:isLine?'line':'dot',angle:Math.random()*Math.PI*2})}
+
+// listen scroll
+var container=document.getElementById('scrollContainer');
+container.addEventListener('scroll',function(){lastScrollY=container.scrollTop});
+
 function anim(){requestAnimationFrame(anim);ctx.clearRect(0,0,W,H);
-for(var i=0;i<COUNT;i++){var p=pts[i];p.x+=p.vx;p.y+=p.vy;
-if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
-var dx=mx-p.x,dy=my-p.y,d=Math.sqrt(dx*dx+dy*dy);
-if(d<150&&d>0){p.vx-=dx/d*0.02;p.vy-=dy/d*0.02}
-p.vx=Math.max(-.6,Math.min(.6,p.vx));p.vy=Math.max(-.6,Math.min(.6,p.vy));
-ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-ctx.fillStyle='rgba(0,212,170,'+p.a*0.3+')';ctx.fill();
-for(var j=i+1;j<COUNT;j++){var q=pts[j],dx2=p.x-q.x,dy2=p.y-q.y,d2=Math.sqrt(dx2*dx2+dy2*dy2);
-if(d2<120){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
-ctx.strokeStyle='rgba(0,212,170,'+(1-d2/120)*0.15+')';ctx.lineWidth=.5;ctx.stroke()}}}}anim()})();
+var scrollRatio=container.scrollHeight>container.clientHeight?Math.min(container.scrollTop/(container.scrollHeight-container.clientHeight),1):0;
+var col=particleColor(scrollRatio),al=particleAlpha(scrollRatio);
+var dr=(scrollY-lastScrollY)*0.3;scrollY+=dr*0.1;
+for(var i=0;i<COUNT;i++){
+  var p=pts[i];
+  if(p.type==='line'){p.x+=p.vx*p.speed;p.y+=p.vy*p.speed+scrollY*0.002}
+  else{p.x+=p.vx*p.speed;p.y+=p.vy*p.speed+scrollY*0.002}
+  if(p.x<-50)p.x=W+50;if(p.x>W+50)p.x=-50;
+  if(p.y<-50)p.y=H+50;if(p.y>H+50)p.y=-50;
+  var dx=mx-p.x,dy=my-p.y,d=Math.sqrt(dx*dx+dy*dy);
+  if(d<150&&d>0){p.vx-=dx/d*0.02;p.vy-=dy/d*0.02}
+  p.vx=Math.max(-1,Math.min(1,p.vx));p.vy=Math.max(-1,Math.min(1,p.vy));
+  if(p.type==='line'){
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
+    ctx.beginPath();ctx.moveTo(-p.size/2,0);ctx.lineTo(p.size/2,0);
+    ctx.strokeStyle=col;ctx.globalAlpha=p.a*al;ctx.lineWidth=1;ctx.stroke();ctx.restore()
+  }else{
+    ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    ctx.fillStyle=col;ctx.globalAlpha=p.a*al;ctx.fill()}
+  ctx.globalAlpha=1;
+  for(var j=i+1;j<COUNT;j++){var q=pts[j],dx2=p.x-q.x,dy2=p.y-q.y,d2=Math.sqrt(dx2*dx2+dy2*dy2);
+    if(d2<100&&(p.type==='dot'||q.type==='dot')){
+      ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
+      ctx.strokeStyle='rgba(0,113,227,0.06)';ctx.lineWidth=0.5;ctx.stroke()}}}
+}anim()})();
 
+// ── 网格密度变化 ──
+(function(){var c=document.getElementById('scrollContainer'),g=document.getElementById('bgGrid');
+c.addEventListener('scroll',function(){var t=c.scrollTop,m=c.scrollHeight-c.clientHeight,r=Math.min(t/m,1);var s=40+r*40;g.style.backgroundSize=s+'px '+s+'px'})})();
+
+// ── 鼠标跟随第2屏卡片 ──
+(function(){var c=document.getElementById('scrollContainer');
+c.addEventListener('mousemove',function(e){var cards=document.querySelectorAll('.s2-card'),r=c.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width-0.5,my=(e.clientY-r.top)/r.height-0.5;cards.forEach(function(ca,i){ca.style.transform='translate('+(mx*(5+i*2))+'px,'+(my*(3+i*2))+'px)'})})})();
+
+// ── 数字跳动 ──
+function animateCounter(el,target,duration){var o={val:0};gsap.to(o,{val:target,duration:ease:'power2.out',onUpdate:function(){el.textContent=target===Infinity?'∞':Math.floor(o.val)}})}
+function animateNum(id,target){var el=document.getElementById(id);var o={val:0};gsap.to(o,{val:target,duration:1.2,ease:'power2.out',onUpdate:function(){el.textContent=Math.floor(o.val)}})}
+
+// ── GSAP ScrollTrigger 精确序列 ──
 try{gsap.registerPlugin(ScrollTrigger);
-document.querySelectorAll('.anim-title,.anim-desc').forEach(function(el){gsap.fromTo(el,{y:20,opacity:0},{y:0,opacity:1,duration:.8,ease:'back.out(1.7)',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse',scroller:'#scrollContainer'}})});
-document.querySelectorAll('.anim-card2').forEach(function(el,i){gsap.fromTo(el,{x:60,opacity:0},{x:0,opacity:1,duration:.6,delay:i*0.15,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse',scroller:'#scrollContainer'}})});
-document.querySelectorAll('.anim-tag2').forEach(function(el,i){gsap.fromTo(el,{scale:0.9,opacity:0},{scale:1,opacity:1,duration:.5,delay:i*0.1,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse',scroller:'#scrollContainer'}})});
-document.querySelectorAll('.anim-stat').forEach(function(el,i){gsap.fromTo(el,{y:20,opacity:0},{y:0,opacity:1,duration:.6,delay:i*0.2,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse',scroller:'#scrollContainer'}})});
-document.querySelectorAll('.anim-btn2').forEach(function(el){gsap.fromTo(el,{scale:0.9,opacity:0},{scale:1,opacity:1,duration:.7,ease:'back.out(1.7)',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse',scroller:'#scrollContainer'}})});
-}catch(e){console.warn('GSAP:',e);document.querySelectorAll('.anim-title,.anim-desc,.anim-card2,.anim-tag2,.anim-stat,.anim-btn2').forEach(function(el){el.style.opacity='1';el.style.transform='none;opacity:1'})}
-
-document.getElementById('scrollContainer').addEventListener('scroll',function(){
-var t=this.scrollTop;document.getElementById('bg-canvas').style.opacity=t>window.innerHeight*0.5?'0':'1'});
+// 第2屏
+gsap.fromTo('#fp1',{scale:0,opacity:0},{scale:1,opacity:0.03,duration:.8,scrollTrigger:{trigger:'section.s2',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('#s2t',{y:30,opacity:0},{y:0,opacity:1,duration:.7,scrollTrigger:{trigger:'section.s2',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('#s2d',{y:20,opacity:0},{y:0,opacity:1,duration:.7,delay:.15,scrollTrigger:{trigger:'section.s2',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('.anim-card2',{x:80,opacity:0},{x:0,opacity:1,duration:.6,stagger:.15,scrollTrigger:{trigger:'#s2cards',start:'top 80%',scroller:'#scrollContainer'}});
+// 第3屏
+gsap.fromTo('#fp2',{scale:0,opacity:0},{scale:1,opacity:0.03,duration:.8,scrollTrigger:{trigger:'section.s3',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('#s3t',{y:30,opacity:0},{y:0,opacity:1,duration:.7,scrollTrigger:{trigger:'section.s3',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('#s3d',{y:20,opacity:0},{y:0,opacity:1,duration:.7,delay:.15,scrollTrigger:{trigger:'section.s3',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('.anim-tag2',{scale:0.8,opacity:0,rotation:-5},{scale:1,opacity:1,rotation:0,duration:.5,stagger:.1,ease:'back.out(2)',scrollTrigger:{trigger:'section.s3',start:'top 80%',scroller:'#scrollContainer'}});
+// 第4屏
+gsap.fromTo('#fp3',{scale:0,opacity:0},{scale:1,opacity:0.03,duration:.8,scrollTrigger:{trigger:'section.s4',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('#s4t',{y:30,opacity:0},{y:0,opacity:1,duration:.7,scrollTrigger:{trigger:'section.s4',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('#s4d',{y:20,opacity:0},{y:0,opacity:1,duration:.7,delay:.15,scrollTrigger:{trigger:'section.s4',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('.anim-stat',{scale:0.5,opacity:0},{scale:1,opacity:1,duration:.6,stagger:.2,onComplete:function(){animateNum('num1',16);animateNum('num2',8)},scrollTrigger:{trigger:'section.s4',start:'top 80%',scroller:'#scrollContainer'}});
+// 第5屏
+gsap.fromTo('#s5t',{y:30,opacity:0},{y:0,opacity:1,duration:.7,scrollTrigger:{trigger:'section.s5',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('.anim-btn2',{scale:0.9,opacity:0},{scale:1,opacity:1,duration:.8,ease:'back.out(1.7)',scrollTrigger:{trigger:'section.s5',start:'top 80%',scroller:'#scrollContainer'}});
+}catch(e){console.warn('GSAP:',e);document.querySelectorAll('.anim-title,.anim-desc,.anim-card2,.anim-tag2,.anim-stat,.anim-btn2,.fp').forEach(function(el){el.style.opacity='1';el.style.transform='none'})}
 </script>
 </body>
 </html>
