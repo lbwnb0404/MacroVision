@@ -24,6 +24,7 @@ def layout():
         if cat not in categories:
             continue
         cat_cards = []
+        up_n = 0; down_n = 0; stable_n = 0
         for ind in categories[cat]:
             df = get_data(ind["id"])
             val = df["value"].iloc[-1] if not df.empty else "--"
@@ -33,12 +34,24 @@ def layout():
                 diff = df["value"].iloc[-1] - df["value"].iloc[-2]
                 change = f"{diff:+.2f}"
                 change_class = "positive" if diff > 0 else "negative" if diff < 0 else ""
+                if diff > 0: up_n += 1
+                elif diff < 0: down_n += 1
+                else: stable_n += 1
             unit = ind.get("unit", "")
             cat_cards.append(html.Div(className="kpi-card glass", children=[
                 html.Div(ind["name"], className="kpi-title"),
                 html.Div(f"{val}{unit}", className="kpi-value"),
                 html.Div(change, className=f"kpi-change {change_class}"),
                 html.Div(id=f"spark-{ind['id']}", className="kpi-sparkline"),
+            ]))
+        # 分类概览卡：填充右侧空位，显示该分类的涨跌汇总
+        total = up_n + down_n + stable_n
+        if total > 0:
+            trend_emoji = "📈" if up_n > down_n else "📉" if down_n > up_n else "➡️"
+            cat_cards.append(html.Div(className="kpi-card category-overview", children=[
+                html.Div(f"{cat}", className="kpi-title", style={"color": "#a1a1a6"}),
+                html.Div(f"{trend_emoji} {up_n}↑ {down_n}↓", className="kpi-value", style={"fontSize": "1rem", "fontWeight": 400}),
+                html.Div(f"共 {total} 项", className="kpi-change", style={"color": "#6e6e73"}),
             ]))
         card_sections.append(html.Div([
             html.H3(cat, style={"color": "#00d4aa", "margin": "1rem 0 0.5rem 0",
