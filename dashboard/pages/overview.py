@@ -6,7 +6,6 @@ from loguru import logger
 
 from dashboard.components.source_footer import make_source_footer
 from data.data_service import get_all_data, get_data, get_indicator, load_indicators
-from data.geo.globe_renderer import create_globe
 from dashboard.components.event_annotations import add_event_lines
 
 
@@ -78,42 +77,6 @@ def layout():
                 ]),
                 dcc.Graph(id="overview-trend-chart"),
                 html.Div(id="overview-source-footer"),
-            ],
-        ),
-        # 3D 地球区块
-        html.Div(
-            className="chart-container globe-section",
-            children=[
-                html.Div([
-                    html.Span("3D 经济地图", className="chart-title"),
-                    html.Div(
-                        className="globe-btn-group",
-                        children=[
-                            html.Button("🌐 全球 GDP", id="globe-btn-global",
-                                        className="globe-btn globe-btn-active", n_clicks=0),
-                            html.Button("🇨🇳 中国经济", id="globe-btn-china",
-                                        className="globe-btn", n_clicks=0),
-                        ],
-                    ),
-                ], style={"display": "flex", "justifyContent": "space-between",
-                          "alignItems": "center", "marginBottom": "0.75rem"}),
-                html.Div(
-                    id="globe-container",
-                    className="globe-container",
-                    children=dcc.Loading(
-                        id="globe-loading",
-                        type="circle",
-                        color="#00d4aa",
-                        children=html.Iframe(
-                            id="globe-iframe",
-                            srcDoc="",
-                            style={"width": "100%", "height": "550px", "border": "none"},
-                        ),
-                    ),
-                ),
-                # 地区数据详情面板（点击时更新）
-                html.Div(id="globe-detail-panel", className="globe-detail-panel",
-                         children="点击地图上的国家或省份查看详情"),
             ],
         ),
     ])
