@@ -9,62 +9,64 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#000;color:#fff;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#0a0a0a;color:#fff;overflow:hidden;font-variant-numeric:tabular-nums}
 .scroll-container{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
-.screen{height:100vh;scroll-snap-align:start;display:flex;align-items:center;padding:80px;position:relative;overflow:hidden}
+.screen{height:100vh;scroll-snap-align:start;display:flex;align-items:center;padding:0 60px;position:relative;overflow:hidden}
+.screen-content{width:100%;max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
 /* ── 顶部导航 ── */
-.top-nav{position:fixed;top:0;left:0;width:100vw;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:linear-gradient(180deg,rgba(0,0,0,0.8) 0%,transparent 100%)}
-.top-nav .logo{font-size:1.1rem;font-weight:600;color:#00d4aa;letter-spacing:.05em}
+.top-nav{position:fixed;top:0;left:0;width:100vw;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px 40px;max-width:1280px;margin:0 auto;left:50%;transform:translateX(-50%)}
+.top-nav .logo{font-size:1.1rem;font-weight:600;color:#fff;letter-spacing:.05em}
 .top-nav .nav-links{display:flex;gap:24px;align-items:center}
 .top-nav .nav-links a{color:rgba(255,255,255,0.5);text-decoration:none;font-size:.85rem;transition:color .3s;cursor:pointer}
 .top-nav .nav-links a:hover{color:#fff}
-.top-nav .nav-links .enter-link{color:#00d4aa;font-weight:500}
-.top-nav .nav-links .enter-link:hover{color:#00ffc8}
+.top-nav .nav-links .enter-link{color:#0071e3;font-weight:500}
+.top-nav .nav-links .enter-link:hover{color:#3b9eff}
 /* ── 脚印数字 ── */
-.footprint{position:absolute;font-size:8rem;font-weight:200;color:rgba(255,255,255,0.04);pointer-events:none;user-select:none}
+.footprint{position:absolute;font-size:8rem;font-weight:200;color:rgba(255,255,255,0.03);pointer-events:none;user-select:none}
 /* ── 第1屏 ── */
 #bg-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
 .s1{justify-content:center;flex-direction:column;text-align:center;z-index:1}
-.s1 .title{font-weight:200;letter-spacing:.15em;font-size:clamp(3rem,5vw,5rem);color:#fff;margin-bottom:.5rem;position:relative;z-index:2}
+.s1 .title{font-weight:200;letter-spacing:.12em;font-size:clamp(3rem,5vw,5rem);color:#fff;margin-bottom:.5rem;position:relative;z-index:2}
 .s1 .subtitle{opacity:.5;font-weight:300;font-size:clamp(1rem,1.5vw,1.4rem);letter-spacing:.1em;margin-bottom:2.5rem;position:relative;z-index:2}
-.s1 .btn-primary{padding:14px 40px;border-radius:50px;background:#0071e3;border:none;color:#fff;font-size:1rem;font-weight:500;cursor:pointer;text-decoration:none;transition:all .3s;position:relative;z-index:2;display:inline-block}
-.s1 .btn-primary:hover{background:#0077ed;transform:translateY(-1px)}
+.btn-primary{padding:14px 40px;border-radius:50px;background:#0071e3;border:none;color:#fff;font-size:1rem;font-weight:500;cursor:pointer;text-decoration:none;transition:all .3s;position:relative;z-index:2;display:inline-block}
+.btn-primary:hover{background:#0077ed;transform:translateY(-1px)}
+.btn-primary:active{transform:scale(0.97)}
 .scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:rgba(255,255,255,0.25);font-size:.7rem;letter-spacing:.1em;z-index:2}
 .scroll-hint .arrow{width:18px;height:18px;border-right:2px solid rgba(255,255,255,0.25);border-bottom:2px solid rgba(255,255,255,0.25);transform:rotate(45deg);animation:bounce 2s infinite}
 @keyframes bounce{0%,100%{transform:rotate(45deg) translateY(0)}50%{transform:rotate(45deg) translateY(8px)}}
 /* ── 内容屏共用 ── */
-.s2,.s3,.s4{background:#000;justify-content:space-between}
-.s2 .left,.s3 .left,.s4 .left,.s2 .right,.s3 .right,.s4 .right{position:relative;z-index:2}
-.s2 .left,.s4 .left{flex:0 0 50%}
-.s3 .left{flex:0 0 45%}
-.s2 .right,.s3 .right,.s4 .right{flex:0 0 45%}
-.section-title{font-size:2.5rem;font-weight:200;margin-bottom:.5rem;letter-spacing:.02em}
-.section-desc{font-size:1.1rem;font-weight:300;opacity:.6;line-height:1.7;max-width:400px}
+.s2,.s3,.s4{background:#0a0a0a}
+.s2 .left,.s4 .left{flex:0 0 45%}
+.s3 .left{flex:0 0 40%}
+.s2 .right,.s3 .right,.s4 .right{flex:0 0 50%}
+.section-title{font-size:2.8rem;font-weight:300;margin-bottom:.5rem;letter-spacing:.02em}
+.section-desc{font-size:1.1rem;font-weight:300;opacity:.6;line-height:1.7;max-width:500px}
 /* ── 第2屏卡片 ── */
-.s2-cards{display:flex;flex-direction:column;gap:16px}
-.s2-card{width:220px;padding:16px 20px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08)}
-.s2-card .c-title{font-size:.9rem;font-weight:500;color:#e5e7eb;margin-bottom:4px}
+.s2-cards{display:flex;flex-direction:column;gap:20px}
+.s2-card{width:240px;padding:18px 22px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);transition:border-color .3s}
+.s2-card:hover{border-color:rgba(0,113,227,0.3)}
+.s2-card .c-title{font-size:.9rem;font-weight:400;opacity:.7;margin-bottom:4px}
 .s2-card .c-desc{font-size:.75rem;opacity:.4}
 /* ── 第3屏标签2×2 ── */
 .tag-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:220px}
-.tag-grid .t{width:104px;height:104px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid rgba(255,255,255,0.1);font-size:.85rem;font-weight:400;color:rgba(255,255,255,0.7);transition:all .3s}
+.tag-grid .t{width:104px;height:104px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid rgba(255,255,255,0.08);font-size:.85rem;font-weight:400;color:rgba(255,255,255,0.6);transition:all .3s;cursor:default}
 .tag-grid .t:hover{border-color:#0071e3;color:#0071e3;background:rgba(0,113,227,0.06)}
 /* ── 第4屏数字 ── */
-.stat-list{display:flex;flex-direction:column;gap:24px}
-.stat-item .num{font-size:3rem;font-weight:200;color:#0071e3;line-height:1}
-.stat-item .label{font-size:.85rem;opacity:.5;margin-top:4px}
+.stat-list{display:flex;flex-direction:column;gap:28px}
+.stat-item .num{font-size:4rem;font-weight:100;color:#0071e3;line-height:1}
+.stat-item .label{font-size:.85rem;opacity:.5;margin-top:4px;font-weight:300}
 /* ── 第5屏 ── */
-.s5{justify-content:center;flex-direction:column;text-align:center;background:radial-gradient(ellipse at center,rgba(0,113,227,0.04) 0%,#000 70%)}
-.s5 .title{font-weight:200;font-size:clamp(1.8rem,3vw,2.5rem);margin-bottom:2rem}
-.s5 .btn-final{padding:16px 48px;border-radius:50px;background:#0071e3;border:none;color:#fff;font-size:1.1rem;font-weight:500;cursor:pointer;text-decoration:none;display:inline-block;transition:all .3s}
-.s5 .btn-final:hover{background:#0077ed;transform:scale(1.02)}
-.copyright{position:absolute;bottom:24px;right:32px;font-size:.7rem;color:rgba(255,255,255,0.15)}
+.s5{justify-content:center;flex-direction:column;text-align:center;background:radial-gradient(ellipse at center,rgba(0,113,227,0.04) 0%,#0a0a0a 70%)}
+.s5 .stitle{font-weight:200;font-size:clamp(1.8rem,3vw,2.5rem);margin-bottom:2rem;letter-spacing:.02em}
+.btn-final{padding:16px 48px;border-radius:50px;background:#0071e3;border:none;color:#fff;font-size:1.1rem;font-weight:500;cursor:pointer;text-decoration:none;display:inline-block;transition:all .3s}
+.btn-final:hover{background:#0077ed;transform:scale(1.02)}
+.btn-final:active{transform:scale(0.97)}
+.copyright{position:absolute;bottom:24px;right:32px;font-size:.7rem;color:rgba(255,255,255,0.2)}
 /* ── GSAP 初始态 ── */
-.anim-title{opacity:1;transform:translateY(0)}
-.anim-desc{opacity:1;transform:translateY(0)}
-.anim-card2{opacity:1;transform:translateX(0)}
-.anim-tag2{opacity:1;transform:scale(1) rotate(0deg)}
-.anim-stat{opacity:1;transform:translateY(0)}
+.anim-title,.anim-desc{opacity:0;transform:translateY(20px)}
+.anim-card2{opacity:0;transform:translateX(60px)}
+.anim-tag2{opacity:0;transform:scale(0.9)}
+.anim-stat{opacity:0;transform:translateY(20px)}
 .anim-btn2{opacity:0;transform:scale(0.9)}
 </style>
 </head>
@@ -79,7 +81,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Ar
   </div>
 </div>
 <div class="scroll-container" id="scrollContainer">
-  <!-- 第1屏 -->
   <section class="screen s1">
     <canvas id="bg-canvas"></canvas>
     <div class="title anim-title">MacroVision</div>
@@ -87,61 +88,62 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Ar
     <a class="btn-primary anim-btn2" href="/dashboard/">进入仪表盘</a>
     <div class="scroll-hint"><span>向下滚动</span><div class="arrow"></div></div>
   </section>
-  <!-- 第2屏 -->
   <section class="screen s2">
-    <span class="footprint" style="top:40px;left:40px">01</span>
-    <div class="left">
-      <div class="section-title anim-title">数据采集</div>
-      <div class="section-desc anim-desc">接入国家统计局、中国人民银行等官方数据源，覆盖价格、货币、实体、消费、贸易、就业、投资全领域，自动更新实时同步。</div>
-    </div>
-    <div class="right">
-      <div class="s2-cards">
-        <div class="s2-card anim-card2"><div class="c-title">📊 国家统计局</div><div class="c-desc">CPI · PMI · GDP · 工业 · 零售 · 固投</div></div>
-        <div class="s2-card anim-card2"><div class="c-title">💰 中国人民银行</div><div class="c-desc">M2 · LPR 利率 · 汇率中间价</div></div>
-        <div class="s2-card anim-card2"><div class="c-title">📦 海关总署</div><div class="c-desc">进出口贸易差额 · 同比增速</div></div>
+    <div class="screen-content">
+      <span class="footprint" style="top:20px;left:0">01</span>
+      <div class="left">
+        <div class="section-title anim-title">数据采集</div>
+        <div class="section-desc anim-desc">接入国家统计局、中国人民银行、海关总署三大官方数据源，覆盖 16 个核心宏观经济指标。</div>
+      </div>
+      <div class="right">
+        <div class="s2-cards">
+          <div class="s2-card anim-card2"><div class="c-title">国家统计局</div><div class="c-desc">CPI · PMI · GDP · 工业 · 零售</div></div>
+          <div class="s2-card anim-card2"><div class="c-title">中国人民银行</div><div class="c-desc">M2 · LPR 利率 · 汇率中间价</div></div>
+          <div class="s2-card anim-card2"><div class="c-title">海关总署</div><div class="c-desc">进出口贸易差额 · 同比增速</div></div>
+        </div>
       </div>
     </div>
   </section>
-  <!-- 第3屏 -->
   <section class="screen s3">
-    <span class="footprint" style="bottom:40px;right:40px">02</span>
-    <div class="left">
-      <div class="tag-grid">
-        <div class="t anim-tag2">Prophet</div>
-        <div class="t anim-tag2">VAR</div>
-        <div class="t anim-tag2">Granger</div>
-        <div class="t anim-tag2">3σ</div>
+    <div class="screen-content">
+      <span class="footprint" style="bottom:20px;right:0">02</span>
+      <div class="left">
+        <div class="tag-grid">
+          <div class="t anim-tag2">Prophet</div>
+          <div class="t anim-tag2">VAR</div>
+          <div class="t anim-tag2">Granger</div>
+          <div class="t anim-tag2">3σ</div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="section-title anim-title">智能分析</div>
+        <div class="section-desc anim-desc">Prophet 时序预测 · VAR 向量自回归 · 格兰杰因果检验 · 3σ 异常检测，内置多种计量模型一键运行。</div>
       </div>
     </div>
-    <div class="right">
-      <div class="section-title anim-title">智能分析</div>
-      <div class="section-desc anim-desc">Prophet 时序预测 · VAR 向量自回归 · 格兰杰因果检验 · 3σ 异常检测，内置多种计量经济学模型，一键运行即时出图。</div>
-    </div>
   </section>
-  <!-- 第4屏 -->
   <section class="screen s4">
-    <span class="footprint" style="top:40px;left:40px">03</span>
-    <div class="left">
-      <div class="section-title anim-title">可视化展示</div>
-      <div class="section-desc anim-desc">Plotly Dash 交互式仪表盘 · 暗色 Bloomberg 风格 · 鼠标悬停查看精确数值 · 日期范围自由筛选。</div>
-    </div>
-    <div class="right">
-      <div class="stat-list">
-        <div class="stat-item anim-stat"><div class="num">16</div><div class="label">经济指标</div></div>
-        <div class="stat-item anim-stat"><div class="num">8</div><div class="label">分析页面</div></div>
-        <div class="stat-item anim-stat"><div class="num">∞</div><div class="label">实时更新</div></div>
+    <div class="screen-content">
+      <span class="footprint" style="top:20px;left:0">03</span>
+      <div class="left">
+        <div class="section-title anim-title">可视化展示</div>
+        <div class="section-desc anim-desc">Plotly Dash 交互式仪表盘 · 暗色 Bloomberg 风格 · 日期范围自由筛选 · 鼠标悬停查看精确数值。</div>
+      </div>
+      <div class="right">
+        <div class="stat-list">
+          <div class="stat-item anim-stat"><div class="num">16</div><div class="label">经济指标</div></div>
+          <div class="stat-item anim-stat"><div class="num">8</div><div class="label">分析页面</div></div>
+          <div class="stat-item anim-stat"><div class="num">∞</div><div class="label">实时更新</div></div>
+        </div>
       </div>
     </div>
   </section>
-  <!-- 第5屏 -->
   <section class="screen s5">
-    <div class="title anim-title">准备好探索中国经济数据了吗？</div>
+    <div class="stitle anim-title">准备好探索中国经济数据了吗？</div>
     <a class="btn-final anim-btn2" href="/dashboard/">⚡ 进入仪表盘</a>
     <div class="copyright">© 2025 MacroVision</div>
   </section>
 </div>
 <script>
-// ── 粒子 canvas ──
 (function(){var c=document.getElementById('bg-canvas'),ctx=c.getContext('2d');
 var W,H,pts=[],mx=-999,my=-999,COUNT=300;
 function resize(){W=c.width=innerWidth;H=c.height=innerHeight}
@@ -160,17 +162,14 @@ for(var j=i+1;j<COUNT;j++){var q=pts[j],dx2=p.x-q.x,dy2=p.y-q.y,d2=Math.sqrt(dx2
 if(d2<120){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
 ctx.strokeStyle='rgba(0,212,170,'+(1-d2/120)*0.15+')';ctx.lineWidth=.5;ctx.stroke()}}}}anim()})();
 
-// ── GSAP ScrollTrigger ──
 try{gsap.registerPlugin(ScrollTrigger);
-// titles/descriptions: subtle scroll-reveal
-document.querySelectorAll('.anim-title,.anim-desc').forEach(function(el){gsap.fromTo(el,{y:20},{y:0,duration:.8,ease:'power2.out',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-document.querySelectorAll('.anim-card2').forEach(function(el,i){gsap.fromTo(el,{x:60},{x:0,duration:.6,delay:i*0.15,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-document.querySelectorAll('.anim-tag2').forEach(function(el,i){gsap.fromTo(el,{scale:0.9},{scale:1,duration:.5,delay:i*0.1,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-document.querySelectorAll('.anim-stat').forEach(function(el,i){gsap.fromTo(el,{y:20},{y:0,duration:.6,delay:i*0.2,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-document.querySelectorAll('.anim-btn2').forEach(function(el){gsap.fromTo(el,{opacity:0,scale:0.9},{opacity:1,scale:1,duration:.7,ease:'back.out(1.7)',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-}catch(e){console.warn('GSAP:',e);document.querySelectorAll('.anim-title,.anim-desc,.anim-card2,.anim-tag2,.anim-stat,.anim-btn2').forEach(function(el){el.style.opacity='1';el.style.transform='none'})}
+document.querySelectorAll('.anim-title,.anim-desc').forEach(function(el){gsap.fromTo(el,{y:20,opacity:0},{y:0,opacity:1,duration:.8,ease:'back.out(1.7)',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
+document.querySelectorAll('.anim-card2').forEach(function(el,i){gsap.fromTo(el,{x:60,opacity:0},{x:0,opacity:1,duration:.6,delay:i*0.15,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
+document.querySelectorAll('.anim-tag2').forEach(function(el,i){gsap.fromTo(el,{scale:0.9,opacity:0},{scale:1,opacity:1,duration:.5,delay:i*0.1,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
+document.querySelectorAll('.anim-stat').forEach(function(el,i){gsap.fromTo(el,{y:20,opacity:0},{y:0,opacity:1,duration:.6,delay:i*0.2,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
+document.querySelectorAll('.anim-btn2').forEach(function(el){gsap.fromTo(el,{scale:0.9,opacity:0},{scale:1,opacity:1,duration:.7,ease:'back.out(1.7)',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
+}catch(e){console.warn('GSAP:',e);document.querySelectorAll('.anim-title,.anim-desc,.anim-card2,.anim-tag2,.anim-stat,.anim-btn2').forEach(function(el){el.style.opacity='1';el.style.transform='none;opacity:1'})}
 
-// ── 粒子淡出 ──
 document.getElementById('scrollContainer').addEventListener('scroll',function(){
 var t=this.scrollTop;document.getElementById('bg-canvas').style.opacity=t>window.innerHeight*0.5?'0':'1'});
 </script>
