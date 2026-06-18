@@ -17,17 +17,23 @@ REPORT_DIR = Path(__file__).resolve().parent.parent / "reports"
 
 
 class ReportPDF(FPDF):
-    """自定义 PDF 报告：暗色主题风格"""
+    """自定义 PDF 报告：暗色主题风格，支持中文"""
+
+    def __init__(self):
+        super().__init__()
+        # 注册中文字体（Windows 系统字体）
+        self.add_font("yh", "", "C:/Windows/Fonts/msyh.ttc", uni=True)
+        self.add_font("yh", "B", "C:/Windows/Fonts/msyhbd.ttc", uni=True)
 
     def header(self):
-        self.set_font("Helvetica", "B", 10)
-        self.set_text_color(0, 212, 170)  # accent green
+        self.set_font("yh", "B", 10)
+        self.set_text_color(0, 212, 170)
         self.cell(0, 8, "MacroVision - 宏观经济分析报告", align="C")
         self.ln(12)
 
     def footer(self):
         self.set_y(-15)
-        self.set_font("Helvetica", "I", 8)
+        self.set_font("yh", "", 8)
         self.set_text_color(150, 150, 150)
         self.cell(0, 10, f"第 {self.page_no()} 页 | 生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M')}", align="C")
 
@@ -62,22 +68,22 @@ def generate_report(indicator_id: str, output_path: str | Path | None = None) ->
         pdf.add_page()
 
         # ── 标题页 ──
-        pdf.set_font("Helvetica", "B", 20)
+        pdf.set_font("yh", "B", 20)
         pdf.set_text_color(229, 231, 235)
         pdf.cell(0, 15, name, align="C")
         pdf.ln(8)
-        pdf.set_font("Helvetica", "", 12)
+        pdf.set_font("yh", "", 12)
         pdf.set_text_color(156, 163, 175)
         pdf.cell(0, 8, f"指标 ID: {indicator_id}  |  单位: {unit}", align="C")
         pdf.ln(15)
 
         # ── 基本统计量 ──
-        pdf.set_font("Helvetica", "B", 14)
+        pdf.set_font("yh", "B", 14)
         pdf.set_text_color(0, 212, 170)
         pdf.cell(0, 10, "基本统计量", align="L")
         pdf.ln(10)
         stats = basic_stats(df)
-        pdf.set_font("Helvetica", "", 10)
+        pdf.set_font("yh", "", 10)
         pdf.set_text_color(229, 231, 235)
         for k, v in stats.items():
             pdf.cell(60, 7, f"{k}: {v}")
@@ -86,7 +92,7 @@ def generate_report(indicator_id: str, output_path: str | Path | None = None) ->
         pdf.ln(10)
 
         # ── 插入趋势图 ──
-        pdf.set_font("Helvetica", "B", 14)
+        pdf.set_font("yh", "B", 14)
         pdf.set_text_color(0, 212, 170)
         pdf.cell(0, 10, "历史趋势", align="L")
         pdf.ln(10)
@@ -96,7 +102,7 @@ def generate_report(indicator_id: str, output_path: str | Path | None = None) ->
         pdf.ln(5)
 
         # ── 预测结果 ──
-        pdf.set_font("Helvetica", "B", 14)
+        pdf.set_font("yh", "B", 14)
         pdf.set_text_color(0, 212, 170)
         pdf.cell(0, 10, "预测结果（未来 6 期）", align="L")
         pdf.ln(10)
@@ -104,14 +110,14 @@ def generate_report(indicator_id: str, output_path: str | Path | None = None) ->
         if not forecast_result.empty:
             last_hist = df["date"].max()
             future = forecast_result[forecast_result["date"] > last_hist]
-            pdf.set_font("Helvetica", "B", 10)
+            pdf.set_font("yh", "B", 10)
             pdf.set_text_color(156, 163, 175)
             pdf.cell(40, 7, "日期")
             pdf.cell(40, 7, "预测值")
             pdf.cell(40, 7, "置信下限")
             pdf.cell(40, 7, "置信上限")
             pdf.ln()
-            pdf.set_font("Helvetica", "", 10)
+            pdf.set_font("yh", "", 10)
             pdf.set_text_color(229, 231, 235)
             for _, row in future.iterrows():
                 pdf.cell(40, 7, str(row["date"].date()))
