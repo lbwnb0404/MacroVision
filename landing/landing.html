@@ -190,11 +190,10 @@ container.addEventListener('scroll',function(){lastScrollY=container.scrollTop})
 function anim(){requestAnimationFrame(anim);ctx.clearRect(0,0,W,H);
 var scrollRatio=container.scrollHeight>container.clientHeight?Math.min(container.scrollTop/(container.scrollHeight-container.clientHeight),1):0;
 var col=particleColor(scrollRatio),al=particleAlpha(scrollRatio);
-var dr=(scrollY-lastScrollY)*0.3;scrollY+=dr*0.1;
+var st=document.getElementById('scrollContainer').scrollTop;
 for(var i=0;i<COUNT;i++){
   var p=pts[i];
-  if(p.type==='line'){p.x+=p.vx*p.speed;p.y+=p.vy*p.speed+scrollY*0.002}
-  else{p.x+=p.vx*p.speed;p.y+=p.vy*p.speed+scrollY*0.002}
+  p.x+=p.vx*p.speed;p.y+=p.vy*p.speed
   if(p.x<-50)p.x=W+50;if(p.x>W+50)p.x=-50;
   if(p.y<-50)p.y=H+50;if(p.y>H+50)p.y=-50;
   var dx=mx-p.x,dy=my-p.y,d=Math.sqrt(dx*dx+dy*dy);
@@ -229,23 +228,23 @@ function animateNum(id,target){var el=document.getElementById(id);var o={val:0};
 // ── GSAP ScrollTrigger 精确序列 ──
 try{gsap.registerPlugin(ScrollTrigger);
 // 第2屏
-gsap.fromTo('#fp1',{scale:0,opacity:0},{scale:1,opacity:0.03,duration:.8,scrollTrigger:{trigger:'section.s2',start:'top 80%',scroller:'#scrollContainer'}});
-gsap.fromTo('#s2t',{y:30,opacity:0},{y:0,opacity:1,duration:.7,scrollTrigger:{trigger:'section.s2',start:'top 80%',scroller:'#scrollContainer'}});
-gsap.fromTo('#s2d',{y:20,opacity:0},{y:0,opacity:1,duration:.7,delay:.15,scrollTrigger:{trigger:'section.s2',start:'top 80%',scroller:'#scrollContainer'}});
-gsap.fromTo('.anim-card2',{x:80,opacity:0},{x:0,opacity:1,duration:.6,stagger:.15,scrollTrigger:{trigger:'#s2cards',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('#fp1',{scale:0,opacity:0},{scale:1,opacity:0.03,duration:.8,scrollTrigger:{trigger:'section.s2',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
+gsap.fromTo('#s2t',{y:30,opacity:0},{y:0,opacity:1,duration:.7,scrollTrigger:{trigger:'section.s2',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
+gsap.fromTo('#s2d',{y:20,opacity:0},{y:0,opacity:1,duration:.7,delay:.15,scrollTrigger:{trigger:'section.s2',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
+gsap.fromTo('.anim-card2',{x:80,opacity:0},{x:0,opacity:1,duration:.6,stagger:.15,scrollTrigger:{trigger:'#s2cards',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
 // 第3屏
-gsap.fromTo('#fp2',{scale:0,opacity:0},{scale:1,opacity:0.03,duration:.8,scrollTrigger:{trigger:'section.s3',start:'top 80%',scroller:'#scrollContainer'}});
-gsap.fromTo('#s3t',{y:30,opacity:0},{y:0,opacity:1,duration:.7,scrollTrigger:{trigger:'section.s3',start:'top 80%',scroller:'#scrollContainer'}});
-gsap.fromTo('#s3d',{y:20,opacity:0},{y:0,opacity:1,duration:.7,delay:.15,scrollTrigger:{trigger:'section.s3',start:'top 80%',scroller:'#scrollContainer'}});
-gsap.fromTo('.anim-tag2',{scale:0.8,opacity:0,rotation:-5},{scale:1,opacity:1,rotation:0,duration:.5,stagger:.1,ease:'back.out(2)',scrollTrigger:{trigger:'section.s3',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('#fp2',{scale:0,opacity:0},{scale:1,opacity:0.03,duration:.8,scrollTrigger:{trigger:'section.s3',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
+gsap.fromTo('#s3t',{y:30,opacity:0},{y:0,opacity:1,duration:.7,scrollTrigger:{trigger:'section.s3',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
+gsap.fromTo('#s3d',{y:20,opacity:0},{y:0,opacity:1,duration:.7,delay:.15,scrollTrigger:{trigger:'section.s3',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
+gsap.fromTo('.anim-tag2',{scale:0.8,opacity:0,rotation:-5},{scale:1,opacity:1,rotation:0,duration:.5,stagger:.1,ease:'back.out(2)',scrollTrigger:{trigger:'section.s3',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
 // 第4屏
-gsap.fromTo('#fp3',{scale:0,opacity:0},{scale:1,opacity:0.03,duration:.8,scrollTrigger:{trigger:'section.s4',start:'top 80%',scroller:'#scrollContainer'}});
-gsap.fromTo('#s4t',{y:30,opacity:0},{y:0,opacity:1,duration:.7,scrollTrigger:{trigger:'section.s4',start:'top 80%',scroller:'#scrollContainer'}});
-gsap.fromTo('#s4d',{y:20,opacity:0},{y:0,opacity:1,duration:.7,delay:.15,scrollTrigger:{trigger:'section.s4',start:'top 80%',scroller:'#scrollContainer'}});
-gsap.fromTo('.anim-stat',{scale:0.5,opacity:0},{scale:1,opacity:1,duration:.6,stagger:.2,onComplete:function(){animateNum('num1',16);animateNum('num2',8)},scrollTrigger:{trigger:'section.s4',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('#fp3',{scale:0,opacity:0},{scale:1,opacity:0.03,duration:.8,scrollTrigger:{trigger:'section.s4',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
+gsap.fromTo('#s4t',{y:30,opacity:0},{y:0,opacity:1,duration:.7,scrollTrigger:{trigger:'section.s4',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
+gsap.fromTo('#s4d',{y:20,opacity:0},{y:0,opacity:1,duration:.7,delay:.15,scrollTrigger:{trigger:'section.s4',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
+gsap.fromTo('.anim-stat',{scale:0.5,opacity:0},{scale:1,opacity:1,duration:.6,stagger:.2,onComplete:function(){animateNum('num1',16);animateNum('num2',8)},scrollTrigger:{trigger:'section.s4',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
 // 第5屏
-gsap.fromTo('#s5t',{y:30,opacity:0},{y:0,opacity:1,duration:.7,scrollTrigger:{trigger:'section.s5',start:'top 80%',scroller:'#scrollContainer'}});
-gsap.fromTo('.anim-btn2',{scale:0.9,opacity:0},{scale:1,opacity:1,duration:.8,ease:'back.out(1.7)',scrollTrigger:{trigger:'section.s5',start:'top 80%',scroller:'#scrollContainer'}});
+gsap.fromTo('#s5t',{y:30,opacity:0},{y:0,opacity:1,duration:.7,scrollTrigger:{trigger:'section.s5',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
+gsap.fromTo('.anim-btn2',{scale:0.9,opacity:0},{scale:1,opacity:1,duration:.8,ease:'back.out(1.7)',scrollTrigger:{trigger:'section.s5',start:'top 80%',scroller:'#scrollContainer',toggleActions:'restart none none none'}});
 }catch(e){console.warn('GSAP:',e);document.querySelectorAll('.anim-title,.anim-desc,.anim-card2,.anim-tag2,.anim-stat,.anim-btn2,.fp').forEach(function(el){el.style.opacity='1';el.style.transform='none'})}
 </script>
 </body>
