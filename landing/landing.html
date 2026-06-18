@@ -223,7 +223,7 @@ c.addEventListener('scroll',function(){var t=c.scrollTop,m=c.scrollHeight-c.clie
 c.addEventListener('mousemove',function(e){var cards=document.querySelectorAll('.s2-card'),r=c.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width-0.5,my=(e.clientY-r.top)/r.height-0.5;cards.forEach(function(ca,i){ca.style.transform='translate('+(mx*(5+i*2))+'px,'+(my*(3+i*2))+'px)'})})})();
 
 // ── 数字跳动 ──
-function animateCounter(el,target,duration){var o={val:0};gsap.to(o,{val:target,duration:ease:'power2.out',onUpdate:function(){el.textContent=target===Infinity?'∞':Math.floor(o.val)}})}
+function animateCounter(el,target,duration){var o={val:0};gsap.to(o,{val:target,duration:duration,ease:'power2.out',onUpdate:function(){el.textContent=target===Infinity?'∞':Math.floor(o.val)}})}
 function animateNum(id,target){var el=document.getElementById(id);var o={val:0};gsap.to(o,{val:target,duration:1.2,ease:'power2.out',onUpdate:function(){el.textContent=Math.floor(o.val)}})}
 
 // ── GSAP ScrollTrigger 精确序列 ──
