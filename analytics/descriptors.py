@@ -6,11 +6,12 @@ from loguru import logger
 
 
 def basic_stats(df: pd.DataFrame) -> dict:
-    """计算指标的基本统计量: 均值/标准差/最大/最小/最新值"""
+    """计算指标的基本统计量: 均值/中位数/标准差/最大/最小/最新值"""
     try:
         values = df["value"]
         result = {
             "均值": round(values.mean(), 2),
+            "中位数": round(values.median(), 2),
             "标准差": round(values.std(), 2),
             "最小值": round(values.min(), 2),
             "最大值": round(values.max(), 2),

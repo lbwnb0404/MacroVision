@@ -4,167 +4,183 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>MacroVision</title>
+<script src="/js/gsap.min.js"></script>
+<script src="/js/ScrollTrigger.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{overflow:hidden;background:#000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
-#bg-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;display:block}
-.overlay{position:fixed;top:0;left:0;width:100vw;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;pointer-events:none}
-.overlay *{pointer-events:auto}
-.title{font-size:clamp(2.5rem,5vw,5rem);font-weight:700;color:#fff;letter-spacing:.08em;text-shadow:0 0 40px rgba(0,113,227,0.4);margin-bottom:.5rem}
-.subtitle{font-size:clamp(1rem,2vw,1.6rem);color:rgba(255,255,255,0.6);letter-spacing:.15em;font-weight:300;margin-bottom:2.5rem}
-.btn-group{display:flex;gap:1.2rem;flex-wrap:wrap;justify-content:center}
-.btn{padding:12px 32px;border-radius:50px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font-size:1rem;font-weight:500;cursor:pointer;transition:all .3s ease;letter-spacing:.03em;text-decoration:none}
-.btn:hover{background:rgba(0,113,227,0.2);border-color:#0071e3;box-shadow:0 0 30px rgba(0,113,227,0.3);transform:translateY(-2px)}
-.btn-primary{background:rgba(0,113,227,0.25);border-color:#0071e3}
-.btn-primary:hover{background:rgba(0,113,227,0.4)}
-.footer{position:fixed;bottom:24px;left:0;width:100vw;text-align:center;z-index:10;pointer-events:none;font-size:.75rem;color:rgba(255,255,255,0.3);letter-spacing:.05em}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#000;color:#fff}
+/* ── scroll snap ── */
+.scroll-container{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
+.screen{height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+/* ── 首屏粒子 ── */
+#bg-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none}
+.screen-1{z-index:1}
+/* ── 文字动画初始态 ── */
+.anim-text{opacity:0;transform:translateY(60px)}
+.anim-btn{opacity:0;transform:scale(0.8)}
+/* ── 顶部导航 ── */
+.top-nav{position:fixed;top:0;left:0;width:100vw;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:linear-gradient(180deg,rgba(0,0,0,0.6) 0%,transparent 100%);pointer-events:none}
+.top-nav *{pointer-events:auto}
+.top-nav .logo{font-size:1.1rem;font-weight:700;color:#00d4aa;letter-spacing:.05em}
+.top-nav .nav-links{display:flex;gap:24px}
+.top-nav .nav-links a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:.85rem;transition:color .3s;cursor:pointer}
+.top-nav .nav-links a:hover{color:#00d4aa}
+/* ── 右侧导航圆点 ── */
+.dot-nav{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:100;display:flex;flex-direction:column;gap:12px}
+.dot-nav .dot{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.4);cursor:pointer;transition:all .3s;background:transparent}
+.dot-nav .dot.active{border-color:#00d4aa;background:#00d4aa;box-shadow:0 0 10px rgba(0,212,170,0.4)}
+/* ── 各屏样式 ── */
+.screen-1 .title{font-size:clamp(2.5rem,5vw,5rem);font-weight:700;color:#fff;letter-spacing:.08em;text-shadow:0 0 40px rgba(0,212,170,0.3);margin-bottom:.5rem;position:relative;z-index:2}
+.screen-1 .subtitle{font-size:clamp(1rem,2vw,1.6rem);color:rgba(255,255,255,0.6);letter-spacing:.15em;font-weight:300;margin-bottom:2.5rem;position:relative;z-index:2}
+.screen-1 .btn-dash{padding:14px 40px;border-radius:50px;border:1px solid rgba(0,212,170,0.3);background:rgba(0,212,170,0.1);color:#fff;font-size:1rem;font-weight:500;cursor:pointer;transition:all .3s;text-decoration:none;position:relative;z-index:2}
+.screen-1 .btn-dash:hover{background:rgba(0,212,170,0.25);border-color:#00d4aa;box-shadow:0 0 30px rgba(0,212,170,0.2);transform:translateY(-2px)}
+/* ── 滚动提示箭头 ── */
+.scroll-hint{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;color:rgba(255,255,255,0.3);font-size:.7rem;letter-spacing:.1em}
+.scroll-hint .arrow{width:20px;height:20px;border-right:2px solid rgba(255,255,255,0.3);border-bottom:2px solid rgba(255,255,255,0.3);transform:rotate(45deg);animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:rotate(45deg) translateY(0)}50%{transform:rotate(45deg) translateY(8px)}}
+/* ── 内容屏 ── */
+.screen-bg{background:#050510}
+.screen-content{max-width:700px;text-align:center;padding:0 24px;z-index:2;position:relative}
+.screen-content .section-icon{font-size:3rem;margin-bottom:1rem}
+.screen-content h2{font-size:clamp(1.5rem,3vw,2.5rem);font-weight:600;margin-bottom:1rem;background:linear-gradient(135deg,#00d4aa,#0071e3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.screen-content p{font-size:clamp(1rem,1.5vw,1.3rem);color:rgba(255,255,255,0.7);line-height:1.7;font-weight:300}
+/* ── 第5屏 ── */
+.screen-final{background:radial-gradient(ellipse at center,rgba(0,212,170,0.05) 0%,#050510 70%)}
+.final-btn{padding:18px 52px;border-radius:50px;background:rgba(0,212,170,0.15);border:1px solid rgba(0,212,170,0.3);color:#fff;font-size:1.2rem;font-weight:600;cursor:pointer;transition:all .4s;text-decoration:none}
+.final-btn:hover{background:rgba(0,212,170,0.3);border-color:#00d4aa;box-shadow:0 0 40px rgba(0,212,170,0.25);transform:scale(1.05)}
+.copyright{position:absolute;bottom:24px;right:32px;font-size:.7rem;color:rgba(255,255,255,0.2);letter-spacing:.05em}
 </style>
 </head>
 <body>
-<canvas id="bg-canvas"></canvas>
-<div class="overlay">
-  <div class="title">MacroVision</div>
-  <div class="subtitle">宏观经济智能仪表盘</div>
-  <div class="btn-group">
-    <a class="btn btn-primary" href="/dashboard/">⚡ 进入仪表盘</a>
+<div class="top-nav">
+  <span class="logo">MacroVision</span>
+  <div class="nav-links">
+    <a onclick="document.querySelector('.scroll-container').children[1].scrollIntoView()">数据采集</a>
+    <a onclick="document.querySelector('.scroll-container').children[2].scrollIntoView()">智能分析</a>
+    <a onclick="document.querySelector('.scroll-container').children[3].scrollIntoView()">可视化</a>
+    <a onclick="document.querySelector('.scroll-container').children[4].scrollIntoView()">开始使用</a>
   </div>
 </div>
-<div class="footer">数据来源：国家统计局 · 中国人民银行 · 海关总署</div>
-
+<div class="dot-nav" id="dotNav">
+  <div class="dot active" data-index="0"></div>
+  <div class="dot" data-index="1"></div>
+  <div class="dot" data-index="2"></div>
+  <div class="dot" data-index="3"></div>
+  <div class="dot" data-index="4"></div>
+</div>
+<div class="scroll-container" id="scrollContainer">
+  <!-- 第1屏 -->
+  <section class="screen screen-1">
+    <canvas id="bg-canvas"></canvas>
+    <div class="title anim-text">MacroVision</div>
+    <div class="subtitle anim-text">宏观经济智能仪表盘</div>
+    <a class="btn-dash anim-btn" href="/dashboard/">⚡ 进入仪表盘</a>
+    <div class="scroll-hint"><span>向下滚动</span><div class="arrow"></div></div>
+  </section>
+  <!-- 第2屏 -->
+  <section class="screen screen-bg">
+    <div class="screen-content">
+      <div class="section-icon">📡</div>
+      <h2 class="anim-text">数据采集</h2>
+      <p class="anim-text">接入国家统计局、中国人民银行等 10+ 官方数据源，自动更新，实时同步</p>
+    </div>
+  </section>
+  <!-- 第3屏 -->
+  <section class="screen screen-bg">
+    <div class="screen-content">
+      <div class="section-icon">🧠</div>
+      <h2 class="anim-text">智能分析</h2>
+      <p class="anim-text">Prophet 时序预测 · VAR 向量自回归 · 格兰杰因果检验 · 3σ 异常检测</p>
+    </div>
+  </section>
+  <!-- 第4屏 -->
+  <section class="screen screen-bg">
+    <div class="screen-content">
+      <div class="section-icon">📊</div>
+      <h2 class="anim-text">可视化展示</h2>
+      <p class="anim-text">Plotly Dash 交互式仪表盘 · 暗色 Bloomberg 风格 · 16 个经济指标实时监测</p>
+    </div>
+  </section>
+  <!-- 第5屏 -->
+  <section class="screen screen-final">
+    <div class="screen-content">
+      <h2 class="anim-text" style="margin-bottom:2rem">准备好探索了吗？</h2>
+      <a class="final-btn anim-btn" href="/dashboard/">⚡ 进入仪表盘</a>
+    </div>
+    <div class="copyright">© 2025 MacroVision · 数据来源：国家统计局 · 中国人民银行 · 海关总署</div>
+  </section>
+</div>
 <script>
-(function() {
-  var canvas = document.getElementById('bg-canvas');
-  var ctx = canvas.getContext('2d');
-  var W, H;
-  var particles = [];
-  var mouseX = -999, mouseY = -999;
-  var COUNT = 300;
-  var MAX_SPEED = 0.6;
-
-  function resize() {
-    W = canvas.width = document.documentElement.clientWidth || window.innerWidth;
-    H = canvas.height = document.documentElement.clientHeight || window.innerHeight;
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  function Particle() {
-    this.x = Math.random() * W;
-    this.y = Math.random() * H;
-    this.vx = (Math.random() - 0.5) * MAX_SPEED;
-    this.vy = (Math.random() - 0.5) * MAX_SPEED;
-    this.r = 1 + Math.random() * 3;
-    this.alpha = 0.5 + Math.random() * 0.5;
-    // 颜色范围扩展: 蓝(220) → 青(180) → 紫(260) → 粉(330)
-    var hueRoll = Math.random();
-    if (hueRoll < 0.6) this.h = 185 + Math.random() * 40;      // 蓝-青
-    else if (hueRoll < 0.85) this.h = 140 + Math.random() * 30; // 青-绿
-    else this.h = 260 + Math.random() * 40;                     // 紫
-    this.pulseSpeed = 0.5 + Math.random() * 1.5;
-    this.pulsePhase = Math.random() * Math.PI * 2;
-  }
-  for (var i = 0; i < COUNT; i++) particles.push(new Particle());
-
-  function drawLines() {
-    for (var i = 0; i < particles.length; i++) {
-      for (var j = i + 1; j < particles.length; j++) {
-        var dx = particles[i].x - particles[j].x;
-        var dy = particles[i].y - particles[j].y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 130) {
-          var a = 0.06 * (1 - dist / 130);
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = 'rgba(0,113,227,' + a + ')';
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
-        }
+// ── 粒子 canvas（仅第1屏可见）──
+(function(){
+  var c=document.getElementById('bg-canvas'),ctx=c.getContext('2d');
+  var W,H,pts=[],mouseX=-999,mouseY=-999,COUNT=300;
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight}
+  resize(); addEventListener('resize',resize);
+  addEventListener('mousemove',function(e){mouseX=e.clientX;mouseY=e.clientY});
+  for(var i=0;i<COUNT;i++){pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,r:1+Math.random()*3,a:.5+Math.random()*.5})}
+  function anim(){
+    requestAnimationFrame(anim);
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<COUNT;i++){
+      var p=pts[i];
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+      var dx=mouseX-p.x,dy=mouseY-p.y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<150&&d>0){p.vx-=dx/d*0.02;p.vy-=dy/d*0.02}
+      p.vx=Math.max(-.6,Math.min(.6,p.vx));p.vy=Math.max(-.6,Math.min(.6,p.vy));
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(0,212,170,'+p.a*0.3+')';ctx.fill();
+      for(var j=i+1;j<COUNT;j++){
+        var q=pts[j],dx2=p.x-q.x,dy2=p.y-q.y,d2=Math.sqrt(dx2*dx2+dy2*dy2);
+        if(d2<120){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
+          ctx.strokeStyle='rgba(0,212,170,'+(1-d2/120)*0.15+')';ctx.lineWidth=.5;ctx.stroke()}
       }
     }
   }
-
-  function drawCenterGlow() {
-    var cx = W * 0.5, cy = H * 0.5;
-    var r = Math.min(W, H) * 0.12;
-    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, 'rgba(0,113,227,0.07)');
-    g.addColorStop(0.4, 'rgba(0,113,227,0.03)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-  }
-
-  function drawMouseGlow() {
-    if (mouseX < 0) return;
-    var g = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, 100);
-    g.addColorStop(0, 'rgba(0,113,227,0.05)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-  }
-
-  function animate() {
-    var bg = ctx.createRadialGradient(W*0.5, H*0.5, 0, W*0.5, H*0.5, Math.max(W,H)*0.55);
-    bg.addColorStop(0, '#080814');
-    bg.addColorStop(0.5, '#020206');
-    bg.addColorStop(1, '#000000');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    drawCenterGlow();
-
-    for (var i = 0; i < particles.length; i++) {
-      var p = particles[i];
-      if (mouseX > 0) {
-        var dx = p.x - mouseX;
-        var dy = p.y - mouseY;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 150 && dist > 0) {
-          p.x += (dx / dist) * 0.8;
-          p.y += (dy / dist) * 0.8;
-        }
-      }
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < -20) p.x = W + 20;
-      if (p.x > W + 20) p.x = -20;
-      if (p.y < -20) p.y = H + 20;
-      if (p.y > H + 20) p.y = -20;
-
-      // 呼吸动画: 粒子大小随时间变化
-      var pulseR = p.r * (0.7 + 0.3 * Math.sin(Date.now() * 0.001 * p.pulseSpeed + p.pulsePhase));
-      var pulseAlpha = p.alpha * (0.6 + 0.4 * Math.sin(Date.now() * 0.0015 * p.pulseSpeed + p.pulsePhase));
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, pulseR, 0, Math.PI * 2);
-      ctx.fillStyle = 'hsla(' + p.h + ', 75%, 65%, ' + pulseAlpha + ')';
-      ctx.fill();
-
-      // 外发光光晕（大粒子才有）
-      if (p.r > 2) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, pulseR * 3, 0, Math.PI * 2);
-        ctx.fillStyle = 'hsla(' + p.h + ', 70%, 60%, ' + (pulseAlpha * 0.12) + ')';
-        ctx.fill();
-      }
-    }
-
-    drawLines();
-    drawMouseGlow();
-    requestAnimationFrame(animate);
-  }
-
-  document.addEventListener('mousemove', function(e) {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-  });
-  document.addEventListener('mouseleave', function() {
-    mouseX = -999;
-  });
-
-  animate();
+  anim();
 })();
+
+// ── GSAP ScrollTrigger ──
+gsap.registerPlugin(ScrollTrigger);
+
+// 每屏文字动画
+document.querySelectorAll('.anim-text').forEach(function(el,i){
+  gsap.fromTo(el,{opacity:0,y:60},{opacity:1,y:0,duration:0.8,ease:'power2.out',
+    scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,
+    start:'top 75%',toggleActions:'play none none reverse'}});
+});
+document.querySelectorAll('.anim-btn').forEach(function(el){
+  gsap.fromTo(el,{opacity:0,scale:0.8},{opacity:1,scale:1,duration:0.6,ease:'back.out(1.7)',
+    scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,
+    start:'top 75%',toggleActions:'play none none reverse'}});
+});
+
+// ── 导航圆点 ──
+var dots=document.querySelectorAll('.dot');
+var sections=document.querySelectorAll('.screen');
+var container=document.getElementById('scrollContainer');
+
+dots.forEach(function(dot){
+  dot.addEventListener('click',function(){
+    var idx=parseInt(this.getAttribute('data-index'));
+    sections[idx].scrollIntoView({behavior:'smooth'});
+  });
+});
+
+container.addEventListener('scroll',function(){
+  var scrollTop=container.scrollTop;
+  dots.forEach(function(d,i){
+    var sec=sections[i];
+    if(sec&&scrollTop>=sec.offsetTop-100&&scrollTop<sec.offsetTop+sec.offsetHeight-100){
+      d.classList.add('active');
+    }else{d.classList.remove('active')}
+  });
+  // 第1屏以外隐藏粒子
+  var c=document.getElementById('bg-canvas');
+  c.style.opacity=scrollTop>window.innerHeight*0.5?'0':'1';
+});
 </script>
 </body>
 </html>

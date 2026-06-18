@@ -56,10 +56,11 @@ SIDEBAR_PAGES = [
     ("/dashboard/compare", "📊 对比", "compare"),
     ("/dashboard/anomaly", "⚠️ 异常", "anomaly"),
     ("/dashboard/econometric", "🔬 计量", "econometric"),
+    ("/dashboard/techstack", "⚙ 技术", "techstack"),
     ("/dashboard/datasource", "🗄 数据源", "datasource"),
 ]
 
-from dashboard.pages import datasource, econometric, overview, detail, forecast, compare, anomaly  # noqa: E402
+from dashboard.pages import datasource, econometric, techstack, overview, detail, forecast, compare, anomaly  # noqa: E402
 from data.freshness import get_freshness_summary, refresh_all
 
 app.layout = html.Div([
@@ -120,6 +121,7 @@ def route_dashboard_page(pathname: str):
         "/dashboard/compare": compare.layout,
         "/dashboard/anomaly": anomaly.layout,
         "/dashboard/econometric": econometric.layout,
+        "/dashboard/techstack": techstack.layout,
         "/dashboard/datasource": datasource.layout,
     }
     render = page_map.get(pathname, _page_404)

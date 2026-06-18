@@ -81,7 +81,7 @@ def register_callbacks(app):
          Input("detail-date-range", "end_date")],
     )
     def update_detail(indicator_id: str, start_date: str, end_date: str):
-        """更新主图 + 统计信息 + 来源标注 + 数据警告"""
+        """更新主图和统计信息"""
         df = get_data(indicator_id)
         ind = get_indicator(indicator_id)
         name = ind["name"] if ind else indicator_id
@@ -149,7 +149,7 @@ def register_callbacks(app):
             paper_bgcolor="#1a1f2e",
             plot_bgcolor="#1a1f2e",
             font=dict(color="#e5e7eb"),
-            xaxis=dict(title="日期", gridcolor="#2d3748"),
+            xaxis=dict(title="日期", gridcolor="#2d3748", tickformat="%Y年%m月"),
             yaxis=dict(title=unit, gridcolor="#2d3748"),
             margin=dict(l=40, r=20, t=40, b=40),
             hovermode="x unified",
@@ -166,6 +166,7 @@ def register_callbacks(app):
 
         stats_cards = [
             _stat_card("均值", f"{stats.get('均值', '--')}"),
+            _stat_card("中位数", f"{stats.get('中位数', '--')}"),
             _stat_card("标准差", f"{stats.get('标准差', '--')}"),
             _stat_card("最新值", f"{stats.get('最新值', '--')}"),
             _stat_card("最新环比", f"{mom['环比(%)'].iloc[-1]:+.2f}%" if not mom.empty else "--"),
@@ -182,7 +183,7 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def export_pdf(n_clicks, indicator_id):
-        """导出当前指标 PDF 报告"""
+        """导出 PDF"""
         if not n_clicks:
             return dash.no_update
         pdf_path = generate_report(indicator_id)

@@ -61,6 +61,16 @@ def layout():
         ]),
         # KPI 卡片网格（按分类分组）
         html.Div(id="kpi-grid", children=card_sections),
+        # 近期变动摘要
+        html.Div(className="chart-container", style={"marginBottom": "0.75rem"}, children=[
+            html.Div("近期变动摘要", className="chart-title"),
+            html.Div(id="overview-changes"),
+        ]),
+        # 最新政策事件
+        html.Div(className="chart-container", style={"marginBottom": "0.75rem"}, children=[
+            html.Div("最新政策事件", className="chart-title"),
+            html.Div(id="overview-events"),
+        ]),
         # 指标选择器 + 趋势图
         html.Div(
             className="chart-container",
@@ -130,4 +140,45 @@ def register_callbacks(app):
         fig = add_event_lines(fig, df)
         return fig, make_source_footer(indicator_id)
 
+    # ── 近期变动摘要 ──
+    @app.callback(
+        Output("overview-changes", "children"),
+        Input("global-poll", "n_intervals"),
+    )
+    def update_changes(_):
+        """计算各指标最新环比变动"""
+        from data.data_service import load_indicators, get_data
+        items = []
+        for ind in load_indicators()[:12]:
+            df = get_data(ind["id"])
+            if len(df) < 2:
+                continue
+            val = df["value"].iloc[-1]
+            prev = df["value"].iloc[-2]
+            diff = val - prev
+            arrow = "↑" if diff > 0 else "↓" if diff < 0 else "→"
+            color = "#00d4aa" if diff > 0 else "#ef4444" if diff < 0 else "#9ca3af"
+            items.append(html.Span(f"{arrow} {ind['name']} {abs(diff):.2f}",
+                         style={"color": color, "fontSize": "0.8rem", "marginRight": 16}))
+        return html.Div(items)
 
+    # ── 最新政策事件 ──
+    @app.callback(
+        Output("overview-events", "children"),
+        Input("global-poll", "n_intervals"),
+    )
+    def update_events(_):
+        """展示最近 5 条政策事件"""
+        try:
+            from data.events.event_loader import load_events
+            df = load_events()
+            if df.empty:
+                return "暂无事件数据"
+            items = []
+            for _, row in df.head(5).iterrows():
+                d = row["date"].date() if hasattr(row["date"], "date") else str(row["date"])[:10]
+                items.append(html.Li(f"[{d}] {row['title']}",
+                              style={"color": "#e5e7eb", "fontSize": "0.85rem", "marginBottom": 4}))
+            return html.Ul(items, style={"listStyle": "none", "padding": 0})
+        except Exception:
+            return "事件加载失败"

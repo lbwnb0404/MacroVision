@@ -28,7 +28,8 @@
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
     Arial, sans-serif;
-  background-color: var(--bg-primary);
+  background: radial-gradient(ellipse at 50% 0%, #0a0a1a 0%, #000000 70%);
+  background-attachment: fixed;
   color: var(--text-primary);
   line-height: 1.5;
   min-height: 100vh;
@@ -387,6 +388,15 @@ a:hover {
   color: var(--text-primary);
   background-color: var(--bg-hover);
   border-left-color: var(--accent);
+}
+
+/* ===== 页面过渡 ===== */
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-transition {
+  animation: pageFadeIn 0.3s ease-out;
 }
 
 /* ===== 全局顶部状态条 ===== */
