@@ -62,6 +62,7 @@ def _detect_freq(df: pd.DataFrame) -> str:
 
 def forecast(df: pd.DataFrame, periods: int = 12) -> pd.DataFrame:
     """Prophet 预测: 自动检测频率 + 中国节假日 + 未来 periods 期
+    相同参数结果缓存在 SQLite，避免重复计算
 
     Args:
         df: (date, value) 标准 DataFrame
@@ -70,6 +71,12 @@ def forecast(df: pd.DataFrame, periods: int = 12) -> pd.DataFrame:
     Returns:
         DataFrame 列: date, 预测值, 置信下限, 置信上限
     """
+    # 尝试从缓存读取
+    from data.storage.cache_db import read_forecast_cache, write_forecast_cache
+    if "indicator_id" in df.attrs:
+        cached = read_forecast_cache(df.attrs["indicator_id"], periods)
+        if cached is not None:
+            return cached
     try:
         freq = _detect_freq(df)
         logger.info(f"检测到频率: {freq}，预测 {periods} 期")
@@ -102,6 +109,9 @@ def forecast(df: pd.DataFrame, periods: int = 12) -> pd.DataFrame:
         result[num_cols] = result[num_cols].round(2)
 
         logger.info(f"预测完成，返回 {len(result)} 行（含历史 {len(df)} 期 + 未来 {periods} 期）")
+        # 写入预测缓存
+        if "indicator_id" in df.attrs:
+            write_forecast_cache(df.attrs["indicator_id"], periods, result)
         return result
 
     except Exception as exc:

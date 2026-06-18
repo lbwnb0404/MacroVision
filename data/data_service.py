@@ -1,5 +1,5 @@
-"""数据服务统一接口 — 基础数据获取 + 缓存管理
-Phase 6 时效性方法见 freshness.py
+"""数据服务统一接口 — Phase 9: SQLite 持久化缓存 + 后台刷新
+数据获取优先级: SQLite缓存 > 内存缓存 > AKShare > CSV
 """
 import time
 from pathlib import Path
@@ -11,19 +11,29 @@ from loguru import logger
 from data.fetchers.akshare_fetcher import AKShareFetcher
 from data.fetchers.csv_fetcher import CSVFetcher
 from data.fetchers.fred_fetcher import FREDFetcher
+from data.storage.cache_db import (
+    cache_age,
+    delete_data_cache,
+    init_db,
+    read_data_cache,
+    write_data_cache,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 
 # ── 缓存配置 ──
 CACHE_TTL = 600
 _INDICATOR_CACHE: list[dict] | None = None
-_DATA_CACHE: dict[str, pd.DataFrame] = {}
-_CACHE_TIMESTAMPS: dict[str, float] = {}
+_MEM_CACHE: dict[str, pd.DataFrame] = {}
+_MEM_TIMESTAMPS: dict[str, float] = {}
 
-# ── 全局获取器 ──
-_AKSHARE_FETCHER = AKShareFetcher()
-_FRED_FETCHER = FREDFetcher()
-_CSV_FETCHER = CSVFetcher(data_dir=ROOT / "data" / "csv")
+# ── 获取器 ──
+_AKSHARE = AKShareFetcher()
+_FRED = FREDFetcher()
+_CSV = CSVFetcher(data_dir=ROOT / "data" / "csv")
+
+# 初始化 SQLite 缓存表
+init_db()
 
 
 def load_indicators() -> list[dict]:
@@ -36,7 +46,6 @@ def load_indicators() -> list[dict]:
         with open(path, encoding="utf-8") as f:
             data = yaml.safe_load(f)
         _INDICATOR_CACHE = data["indicators"]
-        logger.info(f"加载 {len(_INDICATOR_CACHE)} 个指标定义")
         return _INDICATOR_CACHE
     except Exception as exc:
         logger.error(f"加载指标定义失败: {exc}")
@@ -52,26 +61,38 @@ def get_indicator(indicator_id: str) -> dict | None:
 
 
 def get_data(indicator_id: str, force_refresh: bool = False) -> pd.DataFrame:
-    """获取数据：实时优先 → CSV 回退，带 TTL 缓存"""
-    if not force_refresh and _is_cache_valid(indicator_id):
-        return _DATA_CACHE[indicator_id].copy()
+    """获取数据：SQLite缓存 > 内存缓存 > AKShare > CSV，结果写入 SQLite"""
+    # 1. SQLite 缓存（持久化）
+    if not force_refresh:
+        db_df = read_data_cache(indicator_id)
+        if db_df is not None:
+            db_df.attrs["indicator_id"] = indicator_id
+            _MEM_CACHE[indicator_id] = db_df.copy()
+            _MEM_TIMESTAMPS[indicator_id] = time.time()
+            return db_df
 
+    # 2. 内存缓存
+    if not force_refresh and _mem_cache_valid(indicator_id):
+        return _MEM_CACHE[indicator_id].copy()
+
+    # 3. 实时获取
     ind = get_indicator(indicator_id)
     df = pd.DataFrame()
     live_source = (ind or {}).get("live", {}).get("source", "none")
 
     if live_source == "akshare":
-        df = _AKSHARE_FETCHER.fetch(indicator_id)
+        df = _AKSHARE.fetch(indicator_id)
     elif live_source == "fred":
-        df = _FRED_FETCHER.fetch(indicator_id)
-
+        df = _FRED.fetch(indicator_id)
     if df.empty:
-        logger.info(f"CSV 回退: {indicator_id}")
-        df = _CSV_FETCHER.fetch(indicator_id)
+        df = _CSV.fetch(indicator_id)
 
+    # 4. 更新双缓存
     if not df.empty:
-        _DATA_CACHE[indicator_id] = df.copy()
-        _CACHE_TIMESTAMPS[indicator_id] = time.time()
+        df.attrs["indicator_id"] = indicator_id
+        _MEM_CACHE[indicator_id] = df.copy()
+        _MEM_TIMESTAMPS[indicator_id] = time.time()
+        write_data_cache(indicator_id, df)
     return df
 
 
@@ -83,37 +104,52 @@ def get_all_data() -> dict[str, pd.DataFrame]:
         df = get_data(ind["id"])
         if not df.empty:
             result[ind["id"]] = df
-    logger.info(f"获取全部数据: {len(result)}/{len(indicators)} 指标成功")
     return result
 
 
-def clear_cache():
-    """清空全部数据缓存"""
-    global _DATA_CACHE, _CACHE_TIMESTAMPS
-    _DATA_CACHE = {}
-    _CACHE_TIMESTAMPS = {}
-    logger.debug("数据缓存已清空")
+def refresh_cache(indicator_ids: list[str] | None = None):
+    """后台刷新缓存：拉取最新数据并更新 SQLite
+
+    Args:
+        indicator_ids: 指定指标列表，None 表示刷新全部
+    """
+    indicators = load_indicators()
+    targets = [ind for ind in indicators
+               if indicator_ids is None or ind["id"] in indicator_ids]
+    for ind in targets:
+        iid = ind["id"]
+        try:
+            df = pd.DataFrame()
+            src = ind.get("live", {}).get("source", "none")
+            if src == "akshare":
+                df = _AKSHARE.fetch(iid)
+            if df.empty:
+                df = _CSV.fetch(iid)
+            if not df.empty:
+                _MEM_CACHE[iid] = df.copy()
+                _MEM_TIMESTAMPS[iid] = time.time()
+                write_data_cache(iid, df)
+                logger.debug(f"缓存刷新: {iid} ({len(df)} 行)")
+        except Exception as exc:
+            logger.warning(f"缓存刷新失败 {iid}: {exc}")
 
 
 def get_cache_info() -> dict:
-    """返回缓存状态信息"""
-    info = {}
-    for k in _DATA_CACHE:
-        ts = _CACHE_TIMESTAMPS.get(k, 0)
-        age = time.time() - ts
-        info[k] = {
-            "rows": len(_DATA_CACHE[k]),
-            "age_seconds": round(age, 1),
-            "expired": age > CACHE_TTL,
-        }
-    return info
+    """返回缓存状态"""
+    ages = {k: round(time.time() - v, 1) for k, v in _MEM_TIMESTAMPS.items()}
+    return {k: {"rows": len(_MEM_CACHE[k]), "age_seconds": ages.get(k, -1),
+                "expired": ages.get(k, 999) > CACHE_TTL} for k in _MEM_CACHE}
 
 
-# ── 内部方法（供本模块和 freshness.py 使用）──
+def clear_cache():
+    """清空全部缓存（内存 + SQLite）"""
+    _MEM_CACHE.clear()
+    _MEM_TIMESTAMPS.clear()
+    for ind in load_indicators():
+        delete_data_cache(ind["id"])
 
-def _is_cache_valid(indicator_id: str) -> bool:
-    """检查缓存是否在 TTL 有效期内"""
-    if indicator_id not in _DATA_CACHE:
-        return False
-    ts = _CACHE_TIMESTAMPS.get(indicator_id, 0)
-    return (time.time() - ts) < CACHE_TTL
+
+def _mem_cache_valid(indicator_id: str) -> bool:
+    """检查内存缓存是否有效"""
+    ts = _MEM_TIMESTAMPS.get(indicator_id)
+    return ts is not None and (time.time() - ts) < CACHE_TTL
