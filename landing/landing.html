@@ -163,11 +163,11 @@ if(d2<120){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
 ctx.strokeStyle='rgba(0,212,170,'+(1-d2/120)*0.15+')';ctx.lineWidth=.5;ctx.stroke()}}}}anim()})();
 
 try{gsap.registerPlugin(ScrollTrigger);
-document.querySelectorAll('.anim-title,.anim-desc').forEach(function(el){gsap.fromTo(el,{y:20,opacity:0},{y:0,opacity:1,duration:.8,ease:'back.out(1.7)',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-document.querySelectorAll('.anim-card2').forEach(function(el,i){gsap.fromTo(el,{x:60,opacity:0},{x:0,opacity:1,duration:.6,delay:i*0.15,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-document.querySelectorAll('.anim-tag2').forEach(function(el,i){gsap.fromTo(el,{scale:0.9,opacity:0},{scale:1,opacity:1,duration:.5,delay:i*0.1,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-document.querySelectorAll('.anim-stat').forEach(function(el,i){gsap.fromTo(el,{y:20,opacity:0},{y:0,opacity:1,duration:.6,delay:i*0.2,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-document.querySelectorAll('.anim-btn2').forEach(function(el){gsap.fromTo(el,{scale:0.9,opacity:0},{scale:1,opacity:1,duration:.7,ease:'back.out(1.7)',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
+document.querySelectorAll('.anim-title,.anim-desc').forEach(function(el){gsap.fromTo(el,{y:20,opacity:0},{y:0,opacity:1,duration:.8,ease:'back.out(1.7)',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse',scroller:'#scrollContainer'}})});
+document.querySelectorAll('.anim-card2').forEach(function(el,i){gsap.fromTo(el,{x:60,opacity:0},{x:0,opacity:1,duration:.6,delay:i*0.15,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse',scroller:'#scrollContainer'}})});
+document.querySelectorAll('.anim-tag2').forEach(function(el,i){gsap.fromTo(el,{scale:0.9,opacity:0},{scale:1,opacity:1,duration:.5,delay:i*0.1,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse',scroller:'#scrollContainer'}})});
+document.querySelectorAll('.anim-stat').forEach(function(el,i){gsap.fromTo(el,{y:20,opacity:0},{y:0,opacity:1,duration:.6,delay:i*0.2,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse',scroller:'#scrollContainer'}})});
+document.querySelectorAll('.anim-btn2').forEach(function(el){gsap.fromTo(el,{scale:0.9,opacity:0},{scale:1,opacity:1,duration:.7,ease:'back.out(1.7)',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse',scroller:'#scrollContainer'}})});
 }catch(e){console.warn('GSAP:',e);document.querySelectorAll('.anim-title,.anim-desc,.anim-card2,.anim-tag2,.anim-stat,.anim-btn2').forEach(function(el){el.style.opacity='1';el.style.transform='none;opacity:1'})}
 
 document.getElementById('scrollContainer').addEventListener('scroll',function(){
