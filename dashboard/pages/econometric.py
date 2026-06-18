@@ -71,6 +71,41 @@ def layout():
 
 
 def register_callbacks(app):
+    # ── 变量数据状态 → 禁用不可用选项 ──
+    @app.callback(
+        [Output("var-vars", "options"),
+         Output("var-vars", "value"),
+         Output("irf-impulse", "options"),
+         Output("irf-response", "options"),
+         Output("gc-x", "options"),
+         Output("gc-y", "options")],
+        Input("var-vars", "id"),
+    )
+    def update_var_options(_):
+        """检查每个变量的数据可用性，禁用数据不足的选项"""
+        opts = []
+        valid_first = []
+        for ind in load_indicators():
+            vid = ind["id"]
+            df = get_data(vid)
+            disabled = True
+            reason = ""
+            if df.empty:
+                reason = "无数据"
+            elif len(df) < 20:
+                reason = f"仅{len(df)}行"
+            elif df["value"].isna().sum() > 0:
+                reason = "含缺失值"
+            else:
+                disabled = False
+                valid_first.append(vid)
+            label = ind["name"]
+            if disabled:
+                label += f" ⛔ {reason}"
+            opts.append({"label": label, "value": vid, "disabled": disabled})
+        # 默认选前 3 个有效变量
+        default_vars = valid_first[:3] if len(valid_first) >= 3 else valid_first
+        return opts, default_vars, opts, opts, opts, opts
     @app.callback(
         [Output("var-forecast-chart", "figure"), Output("irf-chart", "figure")],
         Input("var-run-btn", "n_clicks"),
