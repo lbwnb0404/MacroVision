@@ -71,8 +71,8 @@ def layout():
                     style={"width": 300, "display": "inline-block", "verticalAlign": "middle"},
                 ),
             ]),
-            html.Div(style={"display": "flex", "gap": "1rem"}, children=[
-                html.Div(style={"flex": "1"}, children=[
+            html.Div(style={"display": "flex", "gap": "1rem", "flexWrap": "nowrap", "alignItems": "flex-start"}, children=[
+                html.Div(style={"flex": "1", "minWidth": 0}, children=[
                     dcc.Graph(id="overview-trend-chart"),
                     html.Div(id="overview-source-footer"),
                 ]),
@@ -187,8 +187,8 @@ def register_callbacks(app):
     @app.callback(Output("overview-stats-panel","children"),Input("overview-indicator-selector","value"))
     def update_stats_panel(indicator_id):
         df=get_data(indicator_id)
-        if df.empty:return ""
-        v=df["value"];l=v.iloc[-1];c=v.iloc[-1]-v.iloc[-2]if len(v)>=2 else 0
+        if df.empty or len(df)<2:return html.Div("数据加载中...",style={"color":"#6e6e73","fontSize":"0.85rem","padding":"1rem","textAlign":"center"})
+        v=df["value"];l=v.iloc[-1];c=v.iloc[-1]-v.iloc[-2]
         return html.Div(className="stats-panel-inner",children=[html.Div("统计概览",className="stats-panel-title"),html.Div(style={"display":"flex","flexDirection":"column","gap":"0.5rem"},children=[
             html.Div([html.Span("最新值",className="stat-label"),html.Div(f"{l:.2f}",className="stat-value")]),
             html.Div([html.Span("月环比",className="stat-label"),html.Div(f"{c:+.2f}",className="stat-value stat-warn"if abs(c)>=5 else"stat-value")]),

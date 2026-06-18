@@ -656,9 +656,9 @@ a:hover {
 
 /* ===== 统计面板 ===== */
 .stats-panel {
-  min-width: 200px; width: 200px; flex-shrink: 0;
+  min-width: 200px; width: 200px; min-height: 280px; flex-shrink: 0;
   padding: 0.75rem;
-  background: rgba(255,255,255,0.03);
+  background: rgba(0,113,227,0.03);
   border-radius: 12px;
   border: 1px solid var(--border);
 }
