@@ -1,5 +1,4 @@
 """MacroVision — 宏观经济智能仪表盘入口
-Phase 7: 着陆页(/)独立Flask路由 + 仪表盘(/dashboard/)Dash路由
 """
 import sys
 from pathlib import Path
@@ -10,7 +9,6 @@ from loguru import logger
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-# ── 日志配置 ──
 logger.remove()
 logger.add(
     sink=ROOT / "logs" / "macrovision_{time:YYYY-MM-DD}.log",
@@ -25,26 +23,22 @@ logger.add(
 )
 logger.info("MacroVision 启动中……")
 
-# ── Dash 应用（仅负责 /dashboard/）──
 app = Dash(__name__, title="MacroVision",
            assets_folder=ROOT / "dashboard" / "assets",
            routes_pathname_prefix="/dashboard/",
            suppress_callback_exceptions=True)
 server = app.server
 
-# ── 避免 favicon 404/500 ──
 @server.route("/favicon.ico")
-def _favicon():
+def favicon():
     return "", 204
 
-# ── Flask 路由：着陆页（/）独立于 Dash ──
 @server.route("/")
-def _serve_landing():
-    return (ROOT / "landing" / "landing.html").read_text(encoding="utf-8")
+def serve_landing():
+    return (ROOT / "landing" / "landing.html").read_text("utf-8")
 
-# ── Flask 路由：Three.js 静态文件 ──
 @server.route("/js/<path:filename>")
-def _serve_threejs(filename):
+def serve_threejs(filename):
     filepath = ROOT / "landing" / "js" / filename
     if filepath.exists():
         return filepath.read_bytes(), 200, {"Content-Type": "application/javascript"}
@@ -61,29 +55,28 @@ SIDEBAR_PAGES = [
     ("/dashboard/forecast", "🔮 预测", "forecast"),
     ("/dashboard/compare", "📊 对比", "compare"),
     ("/dashboard/anomaly", "⚠️ 异常", "anomaly"),
+    ("/dashboard/econometric", "🔬 计量", "econometric"),
     ("/dashboard/datasource", "🗄 数据源", "datasource"),
 ]
 
-from dashboard.pages import datasource, overview, detail, forecast, compare, anomaly  # noqa: E402
-from data.freshness import get_freshness_summary, refresh_all  # noqa: E402
+from dashboard.pages import datasource, econometric, overview, detail, forecast, compare, anomaly  # noqa: E402
+from data.freshness import get_freshness_summary, refresh_all
 
 app.layout = html.Div([
     dcc.Location(id="url", refresh=False),
     html.Div(id="app-content"),
 ])
 
-
 @app.callback(Output("app-content", "children"), Input("url", "pathname"))
 def render_dashboard(pathname: str):
     """仪表盘路由: /dashboard/* → 对应页面"""
     if not pathname or pathname == "/":
-        # 不应该到达这里，Dash 只处理 /dashboard/
+        # Dash 只处理 /dashboard/
         return html.Div("请打开 <a href='/'>着陆页</a>")
     return _dashboard_layout()
 
-
 def _dashboard_layout():
-    """仪表盘完整布局: 状态条 + 侧边栏 + 内容区"""
+    """仪表盘布局: 状态条+侧边栏+内容区"""
     return html.Div([
         html.Header(className="global-status-bar", children=[
             html.Div(id="global-health-dot", className="status-dot",
@@ -94,14 +87,15 @@ def _dashboard_layout():
                       className="status-group"),
             html.Span(id="global-refresh-time", children="上次刷新: --",
                       className="status-group"),
+            html.Div(id="global-alert-area", className="alert-area",
+                     children=[]),
             html.Button("🔄 刷新数据", id="global-refresh-btn",
                         className="refresh-btn", n_clicks=0),
         ]),
         html.Div(className="dashboard-container", children=[
             html.Div(className="sidebar-trigger"),
             html.Nav(className="sidebar", children=[
-                html.Div("MV", className="sidebar-logo"),
-                html.Ul(className="sidebar-nav", children=[
+                html.Div("MV", className="sidebar-logo"), html.Ul(className="sidebar-nav", children=[
                     html.Li(html.A(label, href=href, id=f"nav-{key}",
                                    title=label.split(maxsplit=1)[1] if " " in label else label))
                     for href, label, key in SIDEBAR_PAGES
@@ -113,8 +107,8 @@ def _dashboard_layout():
                                                   html.P("核心经济指标一览")])),
         ]),
         dcc.Interval(id="global-poll", interval=60_000),
+        dcc.Interval(id="alert-poll", interval=30_000),
     ])
-
 
 @app.callback(Output("page-content", "children"), Input("url", "pathname"))
 def route_dashboard_page(pathname: str):
@@ -125,6 +119,7 @@ def route_dashboard_page(pathname: str):
         "/dashboard/forecast": forecast.layout,
         "/dashboard/compare": compare.layout,
         "/dashboard/anomaly": anomaly.layout,
+        "/dashboard/econometric": econometric.layout,
         "/dashboard/datasource": datasource.layout,
     }
     render = page_map.get(pathname, _page_404)
@@ -134,12 +129,10 @@ def route_dashboard_page(pathname: str):
         logger.error(f"页面渲染失败 path={pathname}: {exc}")
         return html.Div("页面加载失败，请查看日志", className="page-header")
 
-
 def _page_404():
     return html.Div(className="page-header",
                     children=[html.H1("404 — 页面未找到"),
                               html.P("请使用侧边导航切换到有效页面")])
-
 
 # ── 全局时效性状态条回调 ──
 @app.callback(
@@ -152,9 +145,9 @@ def _page_404():
 def update_global_status(_):
     try:
         summary = get_freshness_summary()
-    except Exception as exc:
-        logger.error(f"全局状态轮询失败: {exc}")
-        return {"backgroundColor": "#6b7280"}, "健康度: 未知", "新鲜率: --", "上次刷新: --"
+    except Exception:
+        h = {"backgroundColor": "#6b7280"}
+        return h, "健康度: 未知", "新鲜率: --", "上次刷新: --"
     colors = {"good": "#00d4aa", "fair": "#f59e0b", "poor": "#ef4444"}
     labels = {"good": "良好", "fair": "一般", "poor": "较差"}
     rt = (summary.last_refresh_time or "尚未刷新").replace("T", " ")[:19]
@@ -163,6 +156,27 @@ def update_global_status(_):
             f"新鲜率: {summary.fresh_ratio}% ({summary.fresh}/{summary.total})",
             f"上次刷新: {rt}")
 
+@app.callback(
+    Output("global-alert-area", "children"),
+    Input("alert-poll", "n_intervals"),
+)
+def update_alerts(_):
+
+    try:
+        from data.thresholds import get_active_alerts
+        alerts = get_active_alerts()
+        if not alerts:
+            return []
+        badges = []
+        for a in alerts[:3]:
+            color = "#ef4444" if a.get("level") == "danger" else "#f59e0b"
+            badges.append(html.Span(a.get("message", ""),
+                          style={"backgroundColor": color, "color": "white",
+                                 "padding": "2px 8px", "borderRadius": 4,
+                                 "fontSize": 12, "marginLeft": 6}))
+        return badges
+    except Exception:
+        return []
 
 @app.callback(
     [Output("global-refresh-btn", "children"),
@@ -174,10 +188,8 @@ def trigger_manual_refresh(n_clicks):
     try:
         refresh_all()
         return "✅ 已刷新", False
-    except Exception as exc:
-        logger.error(f"手动刷新失败: {exc}")
+    except Exception:
         return "❌ 刷新失败", False
-
 
 if __name__ == "__main__":
     import os

@@ -1,0 +1,23 @@
+# MacroVision 阈值告警配置
+# upper/lower: 超出范围触发告警，省略表示不检查该方向
+thresholds:
+  cpi:
+    upper: 5
+    lower: -2
+    label: "CPI 异常波动"
+  pmi:
+    lower: 45
+    label: "PMI 低于荣枯线"
+  m2:
+    lower: 5
+    upper: 20
+    label: "M2 增速异常"
+  gdp:
+    lower: 0
+    label: "GDP 负增长"
+  unemployment:
+    upper: 7
+    label: "失业率过高"
+  retail_sales:
+    lower: -10
+    label: "消费大幅萎缩"

@@ -12,7 +12,6 @@ from dashboard.components.source_footer import make_source_footer
 from dashboard.reports import generate_report
 from data.data_service import get_data, get_indicator, load_indicators
 
-
 def layout():
     """详情页布局"""
     return html.Div([
@@ -39,6 +38,17 @@ def layout():
                        "fontWeight": 600, "display": "inline-block", "verticalAlign": "middle"}),
             dcc.Download(id="detail-download"),
         ], style={"marginBottom": 20}),
+        # 日期范围选择器
+        html.Div([
+            html.Span("日期范围: ", style={"color": "#9ca3af", "marginRight": 10}),
+            dcc.DatePickerRange(
+                id="detail-date-range",
+                start_date_placeholder_text="开始日期",
+                end_date_placeholder_text="结束日期",
+                display_format="YYYY-MM-DD",
+                style={"display": "inline-block"},
+            ),
+        ], style={"marginBottom": 15}),
         # 大图
         html.Div(
             className="chart-container",
@@ -58,7 +68,6 @@ def layout():
         ),
     ])
 
-
 def register_callbacks(app):
     """注册详情页回调"""
 
@@ -67,14 +76,21 @@ def register_callbacks(app):
          Output("detail-stats", "children"),
          Output("detail-source-footer", "children"),
          Output("detail-data-warning", "children")],
-        Input("detail-indicator-selector", "value"),
+        [Input("detail-indicator-selector", "value"),
+         Input("detail-date-range", "start_date"),
+         Input("detail-date-range", "end_date")],
     )
-    def update_detail(indicator_id: str):
+    def update_detail(indicator_id: str, start_date: str, end_date: str):
         """更新主图 + 统计信息 + 来源标注 + 数据警告"""
         df = get_data(indicator_id)
         ind = get_indicator(indicator_id)
         name = ind["name"] if ind else indicator_id
         unit = ind.get("unit", "")
+        # 日期范围过滤
+        if start_date:
+            df = df[df["date"] >= pd.Timestamp(start_date)]
+        if end_date:
+            df = df[df["date"] <= pd.Timestamp(end_date)]
 
         # LPR 利率用阶梯图，其他用平滑折线
         line_shape = "hv" if indicator_id in ("lpr_1y", "lpr_5y") else "linear"
@@ -174,9 +190,7 @@ def register_callbacks(app):
             return dcc.send_file(str(pdf_path))
         return html.Div("导出失败，请查看日志")
 
-
 def _stat_card(label: str, value: str):
-    """统计信息小卡片"""
     return html.Div(
         className="stat-card",
         children=[

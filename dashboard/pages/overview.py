@@ -10,54 +10,57 @@ from dashboard.components.event_annotations import add_event_lines
 
 
 def layout():
-    """概览页布局：KPI 卡片 + 趋势图"""
+    """概览页布局：KPI 卡片（按分类分组）+ 趋势图"""
     indicators = load_indicators()
-    cards = []
+    # 按分类分组
+    categories = {}
+    category_order = ["价格类", "货币类", "实体类", "消费类", "贸易类", "就业类", "投资类", "其他"]
     for ind in indicators:
-        df = get_data(ind["id"])
-        val = df["value"].iloc[-1] if not df.empty else "--"
-        change = ""
-        change_class = ""
-        if len(df) >= 2:
-            diff = df["value"].iloc[-1] - df["value"].iloc[-2]
-            change = f"{diff:+.2f}"
-            change_class = "positive" if diff > 0 else "negative" if diff < 0 else ""
-        unit = ind.get("unit", "")
-        cards.append(
-            html.Div(
-                className="kpi-card glass",
-                children=[
-                    html.Div(ind["name"], className="kpi-title"),
-                    html.Div(f"{val}{unit}", className="kpi-value"),
-                    html.Div(change, className=f"kpi-change {change_class}"),
-                ],
-            )
-        )
+        cat = ind.get("category", "其他")
+        if cat not in categories:
+            categories[cat] = []
+        categories[cat].append(ind)
+
+    card_sections = []
+    for cat in category_order:
+        if cat not in categories:
+            continue
+        cat_cards = []
+        for ind in categories[cat]:
+            df = get_data(ind["id"])
+            val = df["value"].iloc[-1] if not df.empty else "--"
+            change = ""
+            change_class = ""
+            if len(df) >= 2:
+                diff = df["value"].iloc[-1] - df["value"].iloc[-2]
+                change = f"{diff:+.2f}"
+                change_class = "positive" if diff > 0 else "negative" if diff < 0 else ""
+            unit = ind.get("unit", "")
+            cat_cards.append(html.Div(className="kpi-card glass", children=[
+                html.Div(ind["name"], className="kpi-title"),
+                html.Div(f"{val}{unit}", className="kpi-value"),
+                html.Div(change, className=f"kpi-change {change_class}"),
+            ]))
+        card_sections.append(html.Div([
+            html.H3(cat, style={"color": "#00d4aa", "margin": "1rem 0 0.5rem 0",
+                                 "fontSize": "0.9rem", "letterSpacing": "0.05em"}),
+            html.Div(children=cat_cards, className="kpi-grid"),
+        ]))
 
     return html.Div([
         # 顶部状态栏
-        html.Div(
-            className="status-bar",
-            children=[
-                html.Span("数据状态: 示例数据", className="status-badge"),
-                html.Span("更新频率: 月/季", className="status-badge"),
-                html.Span(f"指标总数: {len(load_indicators())}", className="status-badge"),
-            ],
-        ),
+        html.Div(className="status-bar", children=[
+            html.Span("数据状态: 实时", className="status-badge"),
+            html.Span("更新频率: 月/季", className="status-badge"),
+            html.Span(f"指标总数: {len(indicators)}", className="status-badge"),
+        ]),
         # 页面标题
-        html.Div(
-            className="page-header",
-            children=[
-                html.H1("宏观经济概览"),
-                html.P("核心经济指标一览 | 数据来源: 示例数据"),
-            ],
-        ),
-        # KPI 卡片网格
-        html.Div(
-            id="kpi-grid",
-            children=cards,
-            className="kpi-grid",
-        ),
+        html.Div(className="page-header", children=[
+            html.H1("宏观经济概览"),
+            html.P("核心经济指标一览 | 数据来源: 实时数据"),
+        ]),
+        # KPI 卡片网格（按分类分组）
+        html.Div(id="kpi-grid", children=card_sections),
         # 指标选择器 + 趋势图
         html.Div(
             className="chart-container",

@@ -9,11 +9,11 @@ import pandas as pd
 from loguru import logger
 
 from data.data_service import (
-    _AKSHARE_FETCHER,
-    _CACHE_TIMESTAMPS,
-    _CSV_FETCHER,
-    _DATA_CACHE,
-    _is_cache_valid,
+    _AKSHARE,
+    _CSV,
+    _mem_cache_valid,
+    _MEM_CACHE,
+    _MEM_TIMESTAMPS,
     get_indicator,
     load_indicators,
 )
@@ -28,13 +28,13 @@ def get_source_info(indicator_id: str) -> SourceInfo:
     if not ind:
         return SourceInfo(indicator_id=indicator_id, name="未知", source_label="", frequency="", expected_day=0)
 
-    df = _DATA_CACHE.get(indicator_id, pd.DataFrame())
-    ts = _CACHE_TIMESTAMPS.get(indicator_id)
+    df = _MEM_CACHE.get(indicator_id, pd.DataFrame())
+    ts = _MEM_TIMESTAMPS.get(indicator_id)
     # 缓存为空时自动获取
     if df.empty:
         from data.data_service import get_data
         df = get_data(indicator_id)
-        ts = _CACHE_TIMESTAMPS.get(indicator_id)
+        ts = _MEM_TIMESTAMPS.get(indicator_id)
     cached_at = datetime.fromtimestamp(ts).isoformat() if ts else None
     latest_date = str(df["date"].max().date()) if not df.empty else None
     latest_value = float(df["value"].iloc[-1]) if not df.empty else None
@@ -113,10 +113,10 @@ def refresh_all() -> FreshnessSummary:
 
     def _fetch_one(ind_id: str) -> tuple[str, pd.DataFrame]:
         """单个指标获取（供线程池调用）"""
-        df = _AKSHARE_FETCHER.fetch(ind_id)
+        df = _AKSHARE.fetch(ind_id)
         if df.empty:
             logger.warning(f"AKShare {ind_id} 无数据，CSV 回退")
-            df = _CSV_FETCHER.fetch(ind_id)
+            df = _CSV.fetch(ind_id)
         return ind_id, df
 
     with ThreadPoolExecutor(max_workers=5) as executor:
@@ -130,7 +130,7 @@ def refresh_all() -> FreshnessSummary:
                         results[iid] = df
                 except Exception as exc:
                     logger.error(f"刷新 {iid} 失败: {exc}，CSV 回退")
-                    df_fb = _CSV_FETCHER.fetch(iid)
+                    df_fb = _CSV.fetch(iid)
                     if not df_fb.empty:
                         results[iid] = df_fb
         except TimeoutError:
@@ -148,22 +148,22 @@ def refresh_all() -> FreshnessSummary:
     # 更新缓存
     now = time.time()
     for iid, df in results.items():
-        _DATA_CACHE[iid] = df.copy()
-        _CACHE_TIMESTAMPS[iid] = now
+        _MEM_CACHE[iid] = df.copy()
+        _MEM_TIMESTAMPS[iid] = now
 
     # 未覆盖的指标用 CSV 补充
     for ind in indicators:
         iid = ind["id"]
         if iid not in results:
-            if iid in _DATA_CACHE and not _is_cache_valid(iid):
-                df = _CSV_FETCHER.fetch(iid)
-            elif iid not in _DATA_CACHE:
-                df = _CSV_FETCHER.fetch(iid)
+            if iid in _MEM_CACHE and not _mem_cache_valid(iid):
+                df = _CSV.fetch(iid)
+            elif iid not in _MEM_CACHE:
+                df = _CSV.fetch(iid)
             else:
                 continue
             if not df.empty:
-                _DATA_CACHE[iid] = df.copy()
-                _CACHE_TIMESTAMPS[iid] = now
+                _MEM_CACHE[iid] = df.copy()
+                _MEM_TIMESTAMPS[iid] = now
 
     _LAST_REFRESH_TIME = datetime.now().isoformat()
     logger.info(f"并行刷新完成，成功 {len(results)}/{len(akshare_ids)} 个 AKShare 指标")

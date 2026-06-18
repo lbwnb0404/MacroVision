@@ -1,194 +1,249 @@
-# MacroVision 经济指标定义
-# Phase 8: 新增 LPR/汇率/房地产，CPI 改用更及时的函数
-
 indicators:
-  - id: cpi
-    name: 居民消费价格指数
-    name_en: Consumer Price Index
-    frequency: monthly
-    unit: 同比 %
-    description: 反映居民家庭购买的消费品和服务价格水平变动情况
-    reference_line: ~
-    yaxis: {title: 同比（%）}
-    expected_day: 9
-    source_label: 国家统计局
-    live:
-      source: akshare
-      func: macro_china_cpi
-      col_value: 全国-同比增长
-
-  - id: ppi
-    name: 工业生产者出厂价格指数
-    name_en: Producer Price Index
-    frequency: monthly
-    unit: 同比 %
-    description: 反映工业企业产品出厂价格变动趋势和程度
-    reference_line: ~
-    yaxis: {title: 同比（%）}
-    expected_day: 9
-    source_label: 国家统计局
-    live:
-      source: akshare
-      func: macro_china_ppi
-      col_value: 数值
-
-  - id: pmi
-    name: 制造业采购经理指数
-    name_en: Purchasing Managers' Index
-    frequency: monthly
-    unit: 荣枯线 50
-    description: 反映制造业经济活动的月度调查指标，50 为荣枯分水岭
-    reference_line: 50
-    yaxis: {title: 指数}
-    expected_day: 1
-    source_label: 国家统计局
-    live:
-      source: akshare
-      func: macro_china_pmi
-      col_value: 制造业-指数
-
-  - id: gdp
-    name: 国内生产总值
-    name_en: Gross Domestic Product
-    frequency: quarterly
-    unit: 同比 %
-    description: 反映一个国家或地区经济规模的核心指标
-    reference_line: ~
-    yaxis: {title: 同比（%）}
-    expected_day: 15
-    source_label: 国家统计局
-    live:
-      source: akshare
-      func: macro_china_gdp_yearly
-      col_value: 数值
-
-  - id: m2
-    name: 广义货币供应量
-    name_en: Broad Money Supply (M2)
-    frequency: monthly
-    unit: 同比 %
-    description: 反映社会总需求和未来通胀压力的重要货币指标
-    reference_line: ~
-    yaxis: {title: 同比（%）}
-    expected_day: 12
-    source_label: 中国人民银行
-    live:
-      source: akshare
-      func: macro_china_money_supply
-      col_value: 数值
-
-  - id: retail_sales
-    name: 社会消费品零售总额
-    name_en: Total Retail Sales of Consumer Goods
-    frequency: monthly
-    unit: 同比 %
-    description: 反映社会商品消费需求的活跃程度
-    reference_line: ~
-    yaxis: {title: 同比（%）}
-    expected_day: 15
-    source_label: 国家统计局
-    live:
-      source: akshare
-      func: macro_china_consumer_goods_retail
-      col_value: 数值
-
-  - id: fai
-    name: 固定资产投资
-    name_en: Fixed Asset Investment
-    frequency: monthly
-    unit: 累计同比 %
-    description: 反映固定资产投资规模、速度、比例关系和使用方向
-    reference_line: ~
-    yaxis: {title: 累计同比（%）}
-    expected_day: 15
-    source_label: 国家统计局
-    live:
-      source: none
-
-  - id: trade
-    name: 进出口总额
-    name_en: Total Import & Export Value
-    frequency: monthly
-    unit: 同比 %
-    description: 反映一个国家对外贸易的总体规模
-    reference_line: ~
-    yaxis: {title: 同比（%）}
-    expected_day: 10
-    source_label: 海关总署
-    live:
-      source: akshare
-      func: macro_china_trade_balance
-      col_value: 数值
-
-  - id: iav
-    name: 工业增加值
-    name_en: Industrial Added Value
-    frequency: monthly
-    unit: 同比 %
-    description: 反映工业生产的运行状况和增长趋势
-    reference_line: ~
-    yaxis: {title: 同比（%）}
-    expected_day: 15
-    source_label: 国家统计局
-    live:
-      source: akshare
-      func: macro_china_industrial_production_yoy
-      col_value: 数值
-
-  - id: unemployment
-    name: 城镇调查失业率
-    name_en: Surveyed Unemployment Rate
-    frequency: monthly
-    unit: '%'
-    description: 反映城镇劳动力市场的就业与失业状况
-    reference_line: ~
-    yaxis: {title: 失业率（%）}
-    expected_day: 15
-    source_label: 国家统计局
-    live:
-      source: none
-
-  - id: lpr_1y
-    name: 贷款市场报价利率(1年期)
-    name_en: Loan Prime Rate 1Y
-    frequency: monthly
-    unit: '%'
-    description: 央行每月公布的1年期贷款市场报价利率
-    reference_line: ~
-    yaxis: {title: 利率（%）}
-    expected_day: 20
-    source_label: 中国人民银行
-    live:
-      source: akshare
-      func: macro_china_lpr
-      col_value: LPR1Y
-
-  - id: lpr_5y
-    name: 贷款市场报价利率(5年期)
-    name_en: Loan Prime Rate 5Y
-    frequency: monthly
-    unit: '%'
-    description: 央行每月公布的5年期以上贷款市场报价利率
-    reference_line: ~
-    yaxis: {title: 利率（%）}
-    expected_day: 20
-    source_label: 中国人民银行
-    live:
-      source: akshare
-      func: macro_china_lpr
-      col_value: LPR5Y
-
-  - id: usdcny
-    name: 美元兑人民币汇率
-    name_en: USD/CNY Exchange Rate
-    frequency: daily
-    unit: CNY/USD
-    description: 美元兑人民币中间价汇率
-    reference_line: ~
-    yaxis: {title: 汇率（CNY/USD）}
-    expected_day: 1
-    source_label: 中国外汇交易中心
-    live:
-      source: akshare
-      func: currency_boc_safe
-      col_value: 美元
+- id: cpi
+  name: 居民消费价格指数
+  name_en: Consumer Price Index
+  frequency: monthly
+  unit: 同比 %
+  description: 反映居民家庭购买的消费品和服务价格水平变动情况
+  reference_line: null
+  yaxis:
+    title: 同比（%）
+  expected_day: 9
+  source_label: 国家统计局
+  live:
+    source: akshare
+    func: macro_china_cpi
+    col_value: 全国-同比增长
+  category: 价格类
+- id: ppi
+  name: 工业生产者出厂价格指数
+  name_en: Producer Price Index
+  frequency: monthly
+  unit: 同比 %
+  description: 反映工业企业产品出厂价格变动趋势和程度
+  reference_line: null
+  yaxis:
+    title: 同比（%）
+  expected_day: 9
+  source_label: 国家统计局
+  live:
+    source: akshare
+    func: macro_china_ppi
+    col_value: 数值
+  category: 价格类
+- id: pmi
+  name: 制造业采购经理指数
+  name_en: Purchasing Managers' Index
+  frequency: monthly
+  unit: 荣枯线 50
+  description: 反映制造业经济活动的月度调查指标，50 为荣枯分水岭
+  reference_line: 50
+  yaxis:
+    title: 指数
+  expected_day: 1
+  source_label: 国家统计局
+  live:
+    source: akshare
+    func: macro_china_pmi
+    col_value: 制造业-指数
+  category: 实体类
+- id: gdp
+  name: 国内生产总值
+  name_en: Gross Domestic Product
+  frequency: quarterly
+  unit: 同比 %
+  description: 反映一个国家或地区经济规模的核心指标
+  reference_line: null
+  yaxis:
+    title: 同比（%）
+  expected_day: 15
+  source_label: 国家统计局
+  live:
+    source: akshare
+    func: macro_china_gdp_yearly
+    col_value: 数值
+  category: 实体类
+- id: m2
+  name: 广义货币供应量
+  name_en: Broad Money Supply (M2)
+  frequency: monthly
+  unit: 同比 %
+  description: 反映社会总需求和未来通胀压力的重要货币指标
+  reference_line: null
+  yaxis:
+    title: 同比（%）
+  expected_day: 12
+  source_label: 中国人民银行
+  live:
+    source: akshare
+    func: macro_china_money_supply
+    col_value: 数值
+  category: 货币类
+- id: retail_sales
+  name: 社会消费品零售总额
+  name_en: Total Retail Sales of Consumer Goods
+  frequency: monthly
+  unit: 同比 %
+  description: 反映社会商品消费需求的活跃程度
+  reference_line: null
+  yaxis:
+    title: 同比（%）
+  expected_day: 15
+  source_label: 国家统计局
+  live:
+    source: akshare
+    func: macro_china_consumer_goods_retail
+    col_value: 数值
+  category: 消费类
+- id: fai
+  name: 固定资产投资
+  name_en: Fixed Asset Investment
+  frequency: monthly
+  unit: 累计同比 %
+  description: 反映固定资产投资规模、速度、比例关系和使用方向
+  reference_line: null
+  yaxis:
+    title: 累计同比（%）
+  expected_day: 15
+  source_label: 国家统计局
+  live:
+    source: none
+  category: 投资类
+- id: trade
+  name: 进出口总额
+  name_en: Total Import & Export Value
+  frequency: monthly
+  unit: 同比 %
+  description: 反映一个国家对外贸易的总体规模
+  reference_line: null
+  yaxis:
+    title: 同比（%）
+  expected_day: 10
+  source_label: 海关总署
+  live:
+    source: akshare
+    func: macro_china_trade_balance
+    col_value: 数值
+  category: 贸易类
+- id: iav
+  name: 工业增加值
+  name_en: Industrial Added Value
+  frequency: monthly
+  unit: 同比 %
+  description: 反映工业生产的运行状况和增长趋势
+  reference_line: null
+  yaxis:
+    title: 同比（%）
+  expected_day: 15
+  source_label: 国家统计局
+  live:
+    source: akshare
+    func: macro_china_industrial_production_yoy
+    col_value: 数值
+  category: 实体类
+- id: unemployment
+  name: 城镇调查失业率
+  name_en: Surveyed Unemployment Rate
+  frequency: monthly
+  unit: '%'
+  description: 反映城镇劳动力市场的就业与失业状况
+  reference_line: null
+  yaxis:
+    title: 失业率（%）
+  expected_day: 15
+  source_label: 国家统计局
+  live:
+    source: none
+  category: 就业类
+- id: lpr_1y
+  name: 贷款市场报价利率(1年期)
+  name_en: Loan Prime Rate 1Y
+  frequency: monthly
+  unit: '%'
+  description: 央行每月公布的1年期贷款市场报价利率
+  reference_line: null
+  yaxis:
+    title: 利率（%）
+  expected_day: 20
+  source_label: 中国人民银行
+  live:
+    source: akshare
+    func: macro_china_lpr
+    col_value: LPR1Y
+  category: 货币类
+- id: lpr_5y
+  name: 贷款市场报价利率(5年期)
+  name_en: Loan Prime Rate 5Y
+  frequency: monthly
+  unit: '%'
+  description: 央行每月公布的5年期以上贷款市场报价利率
+  reference_line: null
+  yaxis:
+    title: 利率（%）
+  expected_day: 20
+  source_label: 中国人民银行
+  live:
+    source: akshare
+    func: macro_china_lpr
+    col_value: LPR5Y
+  category: 货币类
+- id: usdcny
+  name: 美元兑人民币汇率
+  name_en: USD/CNY Exchange Rate
+  frequency: daily
+  unit: CNY/USD
+  description: 美元兑人民币中间价汇率
+  reference_line: null
+  yaxis:
+    title: 汇率（CNY/USD）
+  expected_day: 1
+  source_label: 中国外汇交易中心
+  live:
+    source: akshare
+    func: currency_boc_safe
+    col_value: 美元
+  category: 其他
+- id: real_estate
+  name: 房地产销售价格指数
+  name_en: Real Estate Sales Index
+  frequency: monthly
+  unit: 指数
+  description: 全国房地产销售价格指数
+  reference_line: null
+  yaxis:
+    title: 指数
+  expected_day: 15
+  source_label: 国家统计局
+  category: 投资类
+  live:
+    source: akshare
+    func: macro_china_real_estate
+    col_value: 指数值
+- id: auto_sales
+  name: 汽车月销量
+  name_en: Auto Monthly Sales
+  frequency: monthly
+  unit: 万辆
+  description: 全国汽车月销量总数
+  reference_line: null
+  yaxis:
+    title: 万辆
+  expected_day: 10
+  source_label: 中国汽车工业协会
+  category: 实体类
+  live:
+    source: none
+- id: electricity
+  name: 全国发电量
+  name_en: Electricity Generation
+  frequency: monthly
+  unit: 亿千瓦时
+  description: 全国发电量总计
+  reference_line: null
+  yaxis:
+    title: 亿千瓦时
+  expected_day: 15
+  source_label: 国家能源局
+  category: 实体类
+  live:
+    source: none
