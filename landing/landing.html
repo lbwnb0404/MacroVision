@@ -16,6 +16,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Ar
 .screen-1{z-index:1}
 .anim-text{opacity:0;transform:translateY(60px)}
 .anim-btn{opacity:0;transform:scale(0.8)}
+/* ── 卡片/标签默认可见（GSAP 加载后从 0 淡入）── */
+.anim-card,.anim-tag,.anim-feat{opacity:1}
+/* ── 悬浮进入按钮 ── */
+.float-enter-btn{position:fixed;top:16px;right:40px;z-index:200;padding:8px 20px;border-radius:50px;background:rgba(0,212,170,0.12);border:1px solid rgba(0,212,170,0.25);color:#fff;font-size:.85rem;font-weight:500;cursor:pointer;text-decoration:none;transition:all .3s;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.float-enter-btn:hover{background:rgba(0,212,170,0.3);box-shadow:0 0 20px rgba(0,212,170,0.2)}
 /* ── 顶部导航 ── */
 .top-nav{position:fixed;top:0;left:0;width:100vw;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:linear-gradient(180deg,rgba(0,0,0,0.6) 0%,transparent 100%)}
 .top-nav .logo{font-size:1.1rem;font-weight:700;color:#00d4aa;letter-spacing:.05em}
@@ -63,6 +68,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Ar
 </style>
 </head>
 <body>
+<a class="float-enter-btn" href="/dashboard/" target="_top">⚡ 进入仪表盘</a>
 <div class="top-nav">
   <span class="logo">MacroVision</span>
   <div class="nav-links">

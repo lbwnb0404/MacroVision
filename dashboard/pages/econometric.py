@@ -8,7 +8,7 @@ from loguru import logger
 
 from analytics.causality import granger_test
 from analytics.var import fit_var, forecast_var, plot_irf
-from data.data_service import get_data, load_indicators
+from data.data_service import get_data, get_indicator, load_indicators
 
 _VAR_MODEL_CACHE = {}
 
@@ -82,13 +82,37 @@ def register_callbacks(app):
         empty_fig = go.Figure()
         empty_fig.update_layout(template="plotly_dark", paper_bgcolor="#1a1f2e", plot_bgcolor="#1a1f2e")
         if not vars_selected or len(vars_selected) < 2:
+            empty_fig.update_layout(title="请选择至少 2 个变量")
             return empty_fig, empty_fig
+
+        # ── 变量数据质量检查 ──
+        data_dict = {}
+        errors = []
+        for v in vars_selected:
+            df = get_data(v)
+            if df.empty:
+                errors.append(f"「{v}」无可用数据")
+                continue
+            if len(df) < 20:
+                ind = get_indicator(v)
+                name = ind["name"] if ind else v
+                errors.append(f"「{name}」数据不足 {len(df)} 行（需 ≥20 行）")
+                continue
+            nan_count = df["value"].isna().sum()
+            if nan_count > 0:
+                ind = get_indicator(v)
+                name = ind["name"] if ind else v
+                errors.append(f"「{name}」包含 {nan_count} 个缺失值")
+                continue
+            data_dict[v] = df
+        if errors:
+            msg = " | ".join(errors[:3])
+            empty_fig.update_layout(title=f"变量检查: {msg}")
+            return empty_fig, empty_fig
+
         try:
-            data_dict = {v: get_data(v) for v in vars_selected}
             combined = None
             for vid, df in data_dict.items():
-                if df.empty:
-                    continue
                 s = df.set_index("date")["value"].rename(vid)
                 combined = s if combined is None else combined.join(s, how="inner")
             if combined is None or len(combined) < 10:
