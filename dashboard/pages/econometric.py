@@ -152,7 +152,7 @@ def register_callbacks(app):
             import pandas as pd
             c = None
             for vid, df in dd.items():
-                s = df.set_index("date")["value"].rename(vid)
+                s = df.set_index("date")["value"].rename(vid).to_frame()
                 c = s if c is None else c.join(s, how="inner")
             model = fit_var(c, maxlags=maxlags)
             _VAR_MODEL_CACHE["model"] = model
