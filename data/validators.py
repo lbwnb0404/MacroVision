@@ -28,7 +28,7 @@ _RULES: list[ValidationRule] = [
     ValidationRule("m2", "广义货币供应量", 0.0, 30.0, "M2 同比一般在 5-25%"),
     ValidationRule("retail_sales", "社会消费品零售总额", -30.0, 30.0, "消费数据波动较大"),
     ValidationRule("fai", "固定资产投资", -20.0, 40.0, "固投累计同比范围较宽"),
-    ValidationRule("trade", "进出口总额", -50.0, 100.0, "贸易数据波动范围较大"),
+    ValidationRule("trade", "进出口总额", -500.0, 2000.0, "贸易差额（亿美元）波动范围较大"),
     ValidationRule("iav", "工业增加值", -15.0, 25.0, "工业增加值同比在 ±15%"),
     ValidationRule("unemployment", "城镇调查失业率", 4.0, 8.0, "失业率通常在 4.5-6.5%"),
 ]

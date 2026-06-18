@@ -59,7 +59,7 @@ indicators:
     source_label: 国家统计局
     live:
       source: akshare
-      func: macro_china_gdp
+      func: macro_china_gdp_yearly
       col_value: 数值
 
   - id: m2
@@ -190,5 +190,5 @@ indicators:
     source_label: 中国外汇交易中心
     live:
       source: akshare
-      func: currency_boc_sina
+      func: currency_boc_safe
       col_value: 美元

@@ -101,6 +101,11 @@ class AKShareFetcher(BaseFetcher):
             result["date"] = result["date"].apply(_parse_cn_date)
             result["value"] = pd.to_numeric(result["value"], errors="coerce")
             result = result.dropna(subset=["date", "value"]).sort_values("date")
+            # 去重：同一天只保留一行（取均值）
+            dups = result["date"].duplicated(keep=False).sum()
+            if dups > 0:
+                result = result.groupby("date", as_index=False)["value"].mean()
+                logger.info(f"AKShare {func_name} → {indicator_id}: 去重 {dups} 行，剩余 {len(result)} 行")
             logger.info(f"AKShare {func_name} → {indicator_id}: {len(result)} 行")
             return result
 

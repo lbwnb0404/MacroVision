@@ -45,10 +45,10 @@ class TestFreshnessSummary:
         assert summary.fresh_ratio == 70.0
 
     def test_get_freshness_summary(self):
-        """全局汇总应返回 10 个指标的信息"""
+        """全局汇总应返回全部指标的信息"""
         summary = get_freshness_summary()
-        assert summary.total == 10
-        assert len(summary.indicators) == 10
+        assert summary.total == 13
+        assert len(summary.indicators) == 13
         # 至少有一些指标是 fresh 或有效状态
         assert summary.fresh + summary.csv_fallback + summary.stale > 0
 
@@ -64,7 +64,7 @@ class TestRefreshAll:
         """refresh_all 应返回 FreshnessSummary"""
         summary = refresh_all()
         assert isinstance(summary, FreshnessSummary)
-        assert summary.total == 10
+        assert summary.total == 13
         # 至少成功获取部分指标
         assert summary.fresh + summary.csv_fallback > 0
 

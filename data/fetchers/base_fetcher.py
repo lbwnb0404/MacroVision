@@ -52,4 +52,8 @@ class BaseFetcher(ABC):
         df = df.dropna(subset=["date", "value"]).sort_values("date").reset_index(drop=True)
         df["value"] = pd.to_numeric(df["value"], errors="coerce")
         df = df.dropna(subset=["value"])
+        # 全量去重：同一天只保留一行（取均值）
+        dups = df["date"].duplicated(keep=False).sum()
+        if dups > 0:
+            df = df.groupby("date", as_index=False)["value"].mean()
         return df[["date", "value"]]
