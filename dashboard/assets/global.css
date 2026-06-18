@@ -649,3 +649,31 @@ a:hover {
 .modebar:hover {
   opacity: 0.8;
 }
+
+/* ===== KPI Sparkline ===== */
+.kpi-sparkline { margin-top: 0.5rem; opacity: 0.6; }
+.kpi-card:hover .kpi-sparkline { opacity: 1; }
+
+/* ===== 统计面板 ===== */
+.stats-panel {
+  width: 200px; flex-shrink: 0;
+  padding: 0.75rem;
+  background: rgba(255,255,255,0.03);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.stats-panel-title {
+  font-size: 0.8rem; font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  letter-spacing: 0.05em;
+}
+.stats-panel .stat-label { font-size: 0.72rem; color: var(--text-muted); }
+.stats-panel .stat-value { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); }
+.stats-panel .stat-warn { color: var(--warning); }
+
+/* ===== 两栏布局 ===== */
+.two-col { display: flex; gap: 1rem; margin-bottom: 1rem; }
+.two-col > div { flex: 1; }

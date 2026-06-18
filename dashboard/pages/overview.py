@@ -5,14 +5,12 @@ from dash import Input, Output, callback, ctx, dcc, html
 from loguru import logger
 
 from dashboard.components.source_footer import make_source_footer
-from data.data_service import get_all_data, get_data, get_indicator, load_indicators
+from data.data_service import get_data, get_indicator, load_indicators
 from dashboard.components.event_annotations import add_event_lines
 
-
 def layout():
-    """概览页布局：KPI 卡片（按分类分组）+ 趋势图"""
+    """概览页布局"""
     indicators = load_indicators()
-    # 按分类分组
     categories = {}
     category_order = ["价格类", "货币类", "实体类", "消费类", "贸易类", "就业类", "投资类", "其他"]
     for ind in indicators:
@@ -48,52 +46,39 @@ def layout():
         ]))
 
     return html.Div([
-        # 顶部状态栏
         html.Div(className="status-bar", children=[
             html.Span("数据状态: 实时", className="status-badge"),
             html.Span("更新频率: 月/季", className="status-badge"),
             html.Span(f"指标总数: {len(indicators)}", className="status-badge"),
         ]),
-        # 页面标题
         html.Div(className="page-header", children=[
             html.H1("宏观经济概览"),
             html.P("核心经济指标一览 | 数据来源: 实时数据"),
         ]),
-        # KPI 卡片网格（按分类分组）
         html.Div(id="kpi-grid", children=card_sections),
-        # 近期变动摘要
-        html.Div(className="chart-container", style={"marginBottom": "0.75rem"}, children=[
-            html.Div("近期变动摘要", className="chart-title"),
-            html.Div(id="overview-changes"),
+        html.Div(className="two-col", children=[
+            html.Div(className="chart-container", children=[html.Div("近期变动摘要",className="chart-title"),html.Div(id="overview-changes")]),
+            html.Div(className="chart-container", children=[html.Div("最新政策事件",className="chart-title"),html.Div(id="overview-events")]),
         ]),
-        # 最新政策事件
-        html.Div(className="chart-container", style={"marginBottom": "0.75rem"}, children=[
-            html.Div("最新政策事件", className="chart-title"),
-            html.Div(id="overview-events"),
-        ]),
-        # 指标选择器 + 趋势图
-        html.Div(
-            className="chart-container",
-            children=[
-                html.Div([
-                    html.Span("选择指标: ", className="chart-title"),
-                    dcc.Dropdown(
-                        id="overview-indicator-selector",
-                        options=[
-                            {"label": ind["name"], "value": ind["id"]}
-                            for ind in load_indicators()
-                        ],
-                        value="cpi",
-                        clearable=False,
-                        style={"width": 300, "display": "inline-block", "verticalAlign": "middle"},
-                    ),
+        html.Div(className="chart-container", children=[
+            html.Div([
+                html.Span("选择指标: ", className="chart-title"),
+                dcc.Dropdown(
+                    id="overview-indicator-selector",
+                    options=[{"label": ind["name"], "value": ind["id"]} for ind in load_indicators()],
+                    value="cpi", clearable=False,
+                    style={"width": 300, "display": "inline-block", "verticalAlign": "middle"},
+                ),
+            ]),
+            html.Div(style={"display": "flex", "gap": "1rem"}, children=[
+                html.Div(style={"flex": "1"}, children=[
+                    dcc.Graph(id="overview-trend-chart"),
+                    html.Div(id="overview-source-footer"),
                 ]),
-                dcc.Graph(id="overview-trend-chart"),
-                html.Div(id="overview-source-footer"),
-            ],
-        ),
+                html.Div(id="overview-stats-panel", className="stats-panel"),
+            ]),
+        ]),
     ])
-
 
 def register_callbacks(app):
     """注册概览页回调"""
@@ -104,7 +89,7 @@ def register_callbacks(app):
         Input("overview-indicator-selector", "value"),
     )
     def update_trend(indicator_id: str):
-        """指标选择 → 更新趋势图 + 来源标注"""
+    
         df = get_data(indicator_id)
         ind = get_indicator(indicator_id)
         name = ind["name"] if ind else indicator_id
@@ -132,11 +117,9 @@ def register_callbacks(app):
             margin=dict(l=40, r=20, t=40, b=40),
             hovermode="x unified",
         )
-        # 参考线
         ref = ind.get("reference_line")
         if ref:
             fig.add_hline(y=ref, line_dash="dash", line_color="#f59e0b", opacity=0.5)
-        # 叠加政策事件标注
         fig = add_event_lines(fig, df)
         return fig, make_source_footer(indicator_id)
 
@@ -146,7 +129,7 @@ def register_callbacks(app):
         Input("global-poll", "n_intervals"),
     )
     def update_changes(_):
-        """计算各指标最新环比变动"""
+    
         from data.data_service import load_indicators, get_data
         items = []
         for ind in load_indicators()[:12]:
@@ -168,7 +151,7 @@ def register_callbacks(app):
         Input("global-poll", "n_intervals"),
     )
     def update_events(_):
-        """展示最近 5 条政策事件"""
+    
         try:
             from data.events.event_loader import load_events
             df = load_events()
@@ -182,3 +165,32 @@ def register_callbacks(app):
             return html.Ul(items, style={"listStyle": "none", "padding": 0})
         except Exception:
             return "事件加载失败"
+
+    # ── KPI Sparkline 迷你趋势线 ──
+
+    @app.callback(spark_outputs, Input("global-poll", "n_intervals"))
+    def update_sparklines(_):
+        figs=[]
+        for ind in load_indicators():
+            df=get_data(ind["id"])
+            if df.empty or len(df)<5:figs.append("");continue
+            lat=df.tail(20)
+            fig=go.Figure()
+            fig.add_trace(go.Scatter(x=lat["date"],y=lat["value"],mode="lines",line=dict(color="rgba(0,113,227,0.4)",width=1.5),showlegend=False))
+            fig.update_layout(template="plotly_dark",paper_bgcolor="transparent",plot_bgcolor="transparent",margin=dict(l=0,r=0,t=0,b=0),height=40,width=160,xaxis=dict(visible=False,showticklabels=False),yaxis=dict(visible=False,showticklabels=False))
+            figs.append(dcc.Graph(figure=fig,config={"displayModeBar":False},style={"height":40,"width":160}))
+        return figs
+
+    # ── 统计面板 ──
+    @app.callback(Output("overview-stats-panel","children"),Input("overview-indicator-selector","value"))
+    def update_stats_panel(indicator_id):
+        df=get_data(indicator_id)
+        if df.empty:return ""
+        v=df["value"];l=v.iloc[-1];c=v.iloc[-1]-v.iloc[-2]if len(v)>=2 else 0
+        return html.Div(className="stats-panel-inner",children=[html.Div("统计概览",className="stats-panel-title"),html.Div(style={"display":"flex","flexDirection":"column","gap":"0.5rem"},children=[
+            html.Div([html.Span("最新值",className="stat-label"),html.Div(f"{l:.2f}",className="stat-value")]),
+            html.Div([html.Span("月环比",className="stat-label"),html.Div(f"{c:+.2f}",className="stat-value stat-warn"if abs(c)>=5 else"stat-value")]),
+            html.Div([html.Span("近1年均值",className="stat-label"),html.Div(f"{v.tail(12).mean():.2f}",className="stat-value")]),
+            html.Div([html.Span("近1年最高",className="stat-label"),html.Div(f"{v.tail(12).max():.2f}",className="stat-value")]),
+            html.Div([html.Span("近1年最低",className="stat-label"),html.Div(f"{v.tail(12).min():.2f}",className="stat-value")]),
+            html.Div([html.Span("数据量",className="stat-label"),html.Div(f"{len(df)} 条",className="stat-value")])])])
