@@ -18,7 +18,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Ar
 .anim-btn{opacity:0;transform:scale(0.8)}
 /* ── 卡片/标签默认可见（GSAP 加载后从 0 淡入）── */
 /* ── 卡片/标签初始隐藏（GSAP 控制淡入）── */
-.anim-card,.anim-tag,.anim-feat{opacity:0}
+.anim-card,.anim-tag,.anim-feat{opacity:1}
 /* ── 悬浮进入按钮 ── */
 /* ── 顶部导航 ── */
 .top-nav{position:fixed;top:0;left:0;width:100vw;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:linear-gradient(180deg,rgba(0,0,0,0.6) 0%,transparent 100%)}
@@ -163,9 +163,6 @@ try{gsap.registerPlugin(ScrollTrigger);
 document.querySelectorAll('.anim-text').forEach(function(el){gsap.fromTo(el,{opacity:0,y:60},{opacity:1,y:0,duration:.8,ease:'power2.out',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
 document.querySelectorAll('.anim-btn').forEach(function(el){gsap.fromTo(el,{opacity:0,scale:.8},{opacity:1,scale:1,duration:.6,ease:'back.out(1.7)',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
 // 卡片和标签错开淡入
-document.querySelectorAll('.anim-card').forEach(function(el,i){gsap.fromTo(el,{opacity:0,y:30},{opacity:1,y:0,duration:.6,delay:i*0.2,scrollTrigger:{trigger:el.parentElement.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-document.querySelectorAll('.anim-tag').forEach(function(el,i){gsap.fromTo(el,{opacity:0,scale:.5},{opacity:1,scale:1,duration:.5,delay:i*0.15,scrollTrigger:{trigger:el.parentElement.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-document.querySelectorAll('.anim-feat').forEach(function(el,i){gsap.fromTo(el,{opacity:0,x:-40},{opacity:1,x:0,duration:.6,delay:i*0.2,scrollTrigger:{trigger:el.parentElement.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
 }catch(e){console.warn('GSAP error:',e);document.querySelectorAll('.anim-text,.anim-btn,.anim-card,.anim-tag,.anim-feat').forEach(function(el){el.style.opacity='1';el.style.transform='none'})}
 
 // ── 导航圆点 ──
