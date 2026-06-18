@@ -89,7 +89,7 @@ def register_callbacks(app):
             if df.empty:
                 disabled = True; suffix = " ⛗ 无数据"
             elif len(df) < 20:
-                disabled = True; suffix = f" ⛗ 仅10{len(df)}行"
+                disabled = True; suffix = f" ⛗ 仅{len(df)}行"
             elif df["value"].isna().sum() > 0:
                 disabled = True; suffix = " ⛗ 含缺失值"
             opts.append({"label": ind["name"] + suffix, "value": vid, "disabled": disabled})
