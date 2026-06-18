@@ -60,11 +60,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Ar
 .s5 .btn-final:hover{background:#0077ed;transform:scale(1.02)}
 .copyright{position:absolute;bottom:24px;right:32px;font-size:.7rem;color:rgba(255,255,255,0.15)}
 /* ── GSAP 初始态 ── */
-.anim-title{opacity:0;transform:translateY(40px)}
-.anim-desc{opacity:0;transform:translateY(30px)}
-.anim-card2{opacity:0;transform:translateX(60px)}
-.anim-tag2{opacity:0;transform:scale(0.8) rotate(-5deg)}
-.anim-stat{opacity:0;transform:translateY(30px)}
+.anim-title{opacity:1;transform:translateY(0)}
+.anim-desc{opacity:1;transform:translateY(0)}
+.anim-card2{opacity:1;transform:translateX(0)}
+.anim-tag2{opacity:1;transform:scale(1) rotate(0deg)}
+.anim-stat{opacity:1;transform:translateY(0)}
 .anim-btn2{opacity:0;transform:scale(0.9)}
 </style>
 </head>
@@ -162,10 +162,11 @@ ctx.strokeStyle='rgba(0,212,170,'+(1-d2/120)*0.15+')';ctx.lineWidth=.5;ctx.strok
 
 // ── GSAP ScrollTrigger ──
 try{gsap.registerPlugin(ScrollTrigger);
-['.anim-title','.anim-desc'].forEach(function(s){document.querySelectorAll(s).forEach(function(el){gsap.fromTo(el,{opacity:0,y:40},{opacity:1,y:0,duration:.8,ease:'power2.out',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})})});
-document.querySelectorAll('.anim-card2').forEach(function(el,i){gsap.fromTo(el,{opacity:0,x:60},{opacity:1,x:0,duration:.6,delay:i*0.15,scrollTrigger:{trigger:el.parentElement.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-document.querySelectorAll('.anim-tag2').forEach(function(el,i){gsap.fromTo(el,{opacity:0,scale:0.8,rotation:-5},{opacity:1,scale:1,rotation:0,duration:.5,delay:i*0.1,scrollTrigger:{trigger:el.parentElement.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
-document.querySelectorAll('.anim-stat').forEach(function(el,i){gsap.fromTo(el,{opacity:0,y:30},{opacity:1,y:0,duration:.6,delay:i*0.2,scrollTrigger:{trigger:el.parentElement.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
+// titles/descriptions: subtle scroll-reveal
+document.querySelectorAll('.anim-title,.anim-desc').forEach(function(el){gsap.fromTo(el,{y:20},{y:0,duration:.8,ease:'power2.out',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
+document.querySelectorAll('.anim-card2').forEach(function(el,i){gsap.fromTo(el,{x:60},{x:0,duration:.6,delay:i*0.15,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
+document.querySelectorAll('.anim-tag2').forEach(function(el,i){gsap.fromTo(el,{scale:0.9},{scale:1,duration:.5,delay:i*0.1,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
+document.querySelectorAll('.anim-stat').forEach(function(el,i){gsap.fromTo(el,{y:20},{y:0,duration:.6,delay:i*0.2,scrollTrigger:{trigger:el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
 document.querySelectorAll('.anim-btn2').forEach(function(el){gsap.fromTo(el,{opacity:0,scale:0.9},{opacity:1,scale:1,duration:.7,ease:'back.out(1.7)',scrollTrigger:{trigger:el.parentElement.parentElement||el.parentElement,start:'top 75%',toggleActions:'play none none reverse'}})});
 }catch(e){console.warn('GSAP:',e);document.querySelectorAll('.anim-title,.anim-desc,.anim-card2,.anim-tag2,.anim-stat,.anim-btn2').forEach(function(el){el.style.opacity='1';el.style.transform='none'})}
 
