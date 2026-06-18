@@ -43,6 +43,7 @@ def layout():
         html.Div(
             className="chart-container",
             children=[
+                html.Div(id="detail-data-warning"),
                 dcc.Graph(id="detail-main-chart", style={"height": 450}),
                 html.Div(id="detail-source-footer"),
             ],
@@ -64,18 +65,31 @@ def register_callbacks(app):
     @app.callback(
         [Output("detail-main-chart", "figure"),
          Output("detail-stats", "children"),
-         Output("detail-source-footer", "children")],
+         Output("detail-source-footer", "children"),
+         Output("detail-data-warning", "children")],
         Input("detail-indicator-selector", "value"),
     )
     def update_detail(indicator_id: str):
-        """更新主图 + 统计信息 + 来源标注"""
+        """更新主图 + 统计信息 + 来源标注 + 数据警告"""
         df = get_data(indicator_id)
         ind = get_indicator(indicator_id)
         name = ind["name"] if ind else indicator_id
         unit = ind.get("unit", "")
 
+        # LPR 利率用阶梯图，其他用平滑折线
+        line_shape = "hv" if indicator_id in ("lpr_1y", "lpr_5y") else "linear"
+
+        # 数据稀疏警告（< 50 条样本）
+        row_count = len(df)
+        sparse_warning = ""
+        if 0 < row_count < 50:
+            sparse_warning = html.Div(
+                f"⚠️ 数据样本有限（{row_count} 条），趋势仅供参考",
+                className="data-warning",
+            )
+
         if df.empty:
-            return go.Figure(), html.Div("无数据"), make_source_footer(indicator_id)
+            return go.Figure(), html.Div("无数据"), make_source_footer(indicator_id), ""
 
         # 预测
         forecast_result = prophet_forecast(df, periods=6)
@@ -87,7 +101,7 @@ def register_callbacks(app):
             x=df["date"], y=df["value"],
             mode="lines+markers",
             name="历史",
-            line=dict(color="#00d4aa", width=2),
+            line=dict(color="#00d4aa", width=2, shape=line_shape),
             marker=dict(size=4),
         ))
         if not forecast_result.empty:
@@ -143,7 +157,7 @@ def register_callbacks(app):
             _stat_card("样本量", f"{stats.get('样本量', 0)}"),
         ]
 
-        return fig, stats_cards, make_source_footer(indicator_id)
+        return fig, stats_cards, make_source_footer(indicator_id), sparse_warning
 
     @app.callback(
         Output("detail-download", "data"),

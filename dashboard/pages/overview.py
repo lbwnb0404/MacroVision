@@ -141,7 +141,8 @@ def register_callbacks(app):
             x=df["date"], y=df["value"],
             mode="lines+markers",
             name=name,
-            line=dict(color="#00d4aa", width=2),
+            line=dict(color="#00d4aa", width=2,
+                      shape="hv" if indicator_id in ("lpr_1y", "lpr_5y") else "linear"),
             marker=dict(size=4, color="#00d4aa"),
         ))
         fig.update_layout(
