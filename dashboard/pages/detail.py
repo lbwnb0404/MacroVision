@@ -188,7 +188,7 @@ def register_callbacks(app):
         pdf_path = generate_report(indicator_id)
         if pdf_path and pdf_path.exists():
             return dcc.send_file(str(pdf_path))
-        return html.Div("导出失败，请查看日志")
+        return None
 
 def _stat_card(label: str, value: str):
     return html.Div(
