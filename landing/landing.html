@@ -174,7 +174,7 @@ function particleColor(ratio){
   if(ratio<0.8)return '#7ec8ff';
   return '#0071e3';
 }
-function particleAlpha(ratio){return ratio>0.8?0.2*(1-(ratio-0.8)/0.2):0.3+0.4*Math.min(ratio/0.8,1)}
+function particleAlpha(ratio){return ratio>0.8?0.5*(1-(ratio-0.8)/0.2):0.5+0.5*Math.min(ratio/0.8,1)}
 for(var i=0;i<COUNT;i++){
   var isLine=Math.random()<0.3;
   pts.push({x:Math.random()*W,y:Math.random()*H,
@@ -211,7 +211,7 @@ for(var i=0;i<COUNT;i++){
   for(var j=i+1;j<COUNT;j++){var q=pts[j],dx2=p.x-q.x,dy2=p.y-q.y,d2=Math.sqrt(dx2*dx2+dy2*dy2);
     if(d2<100&&(p.type==='dot'||q.type==='dot')){
       ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
-      ctx.strokeStyle='rgba(0,113,227,0.06)';ctx.lineWidth=0.5;ctx.stroke()}}}
+      ctx.strokeStyle='rgba(0,113,227,0.15)';ctx.lineWidth=0.5;ctx.stroke()}}}
 }anim()})();
 
 // ── 网格密度变化 ──
