@@ -118,22 +118,27 @@ a:hover {
   white-space: nowrap; overflow: hidden;
   text-overflow: clip; letter-spacing: 0.02em;
 }
-.sidebar-nav li a:hover,
+.sidebar-nav li a:hover {
+  color: var(--text-primary);
+  background-color: transparent;
+  border-left-color: var(--accent);
+}
 .sidebar-nav li a.active-link {
   color: var(--text-primary);
-  background-color: var(--bg-hover);
+  background-color: transparent;
   border-left-color: var(--accent);
 }
 .sidebar-nav li a[href^="/dashboard/"] {
   color: var(--text-primary);
-  background-color: var(--bg-hover);
+  background-color: transparent;
   border-left-color: var(--accent);
+  border-left-width: 3px;
 }
 
 /* ===== 主内容区 ===== */
 .main-content {
   flex: 1;
-  padding: 2rem 2.5rem;
+  padding: 2.5rem 3rem;
   overflow-y: auto;
 }
 
@@ -499,4 +504,148 @@ a:hover {
 .dash-loading-callback::after {
   content: "⏳"; font-size: 2rem;
   animation: spin 1s linear infinite; display: inline-block;
+}
+
+/* ===== 内容区块分割 ===== */
+.section-block {
+  margin-bottom: 2rem;
+}
+.section-block .block-title {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+  margin-bottom: 0.75rem;
+  padding-left: 0.25rem;
+}
+.section-block .block-title::before {
+  content: "— ";
+  color: var(--accent);
+}
+
+/* ===== 统一卡片 hover 动效 ===== */
+.chart-container:hover {
+  border-color: rgba(0,113,227,0.2);
+  box-shadow: 0 2px 16px rgba(0,113,227,0.06);
+}
+.stat-card:hover {
+  border-color: rgba(0,113,227,0.2);
+}
+.health-card:hover {
+  border-color: rgba(0,113,227,0.3);
+}
+.datasource-table tr:hover td,
+.forecast-table tr:hover td {
+  background-color: rgba(255,255,255,0.03);
+}
+
+/* ===== Dash 4.x 下拉菜单暗色主题 ===== */
+.dash-dropdown__control {
+  background-color: #0d0d0d !important;
+  border-color: rgba(255,255,255,0.08) !important;
+  color: #f5f5f7 !important;
+  min-height: 34px;
+}
+.dash-dropdown__control--is-focused {
+  box-shadow: 0 0 0 1px rgba(0,113,227,0.3);
+  border-color: var(--accent) !important;
+}
+.dash-dropdown__menu {
+  background-color: #0d0d0d !important;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.dash-dropdown__option {
+  color: #a1a1a6 !important;
+  background-color: transparent !important;
+}
+.dash-dropdown__option:hover {
+  color: #f5f5f7 !important;
+  background-color: rgba(255,255,255,0.05) !important;
+}
+.dash-dropdown__option--is-selected {
+  color: #f5f5f7 !important;
+  background-color: rgba(0,113,227,0.15) !important;
+}
+.dash-dropdown__single-value {
+  color: #f5f5f7 !important;
+}
+.dash-dropdown__placeholder {
+  color: #6e6e73 !important;
+}
+.dash-dropdown__indicator {
+  color: #6e6e73 !important;
+}
+.dash-dropdown__indicator:hover {
+  color: #a1a1a6 !important;
+}
+.dash-dropdown__input-container {
+  color: #f5f5f7 !important;
+}
+.dash-dropdown__multi-value {
+  background-color: rgba(0,113,227,0.15) !important;
+  border-radius: 4px;
+}
+.dash-dropdown__multi-value__label {
+  color: #f5f5f7 !important;
+}
+.dash-dropdown__multi-value__remove {
+  color: #a1a1a6 !important;
+}
+.dash-dropdown__multi-value__remove:hover {
+  color: #ff453a !important;
+  background-color: transparent !important;
+}
+
+/* ===== DatePicker 暗色化 ===== */
+.DateInput_input, .DateInput_input_1 {
+  background-color: #0d0d0d !important;
+  color: #f5f5f7 !important;
+  border-color: rgba(255,255,255,0.08) !important;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+}
+.DateRangePickerInput, .DateRangePickerInput_1 {
+  background-color: #0d0d0d !important;
+  border-color: rgba(255,255,255,0.08) !important;
+}
+.DateRangePicker_picker, .DateRangePicker_picker_1 {
+  background-color: #0d0d0d !important;
+}
+.CalendarMonthGrid, .CalendarMonth {
+  background-color: #0d0d0d !important;
+}
+.CalendarDay__default {
+  background-color: #0d0d0d !important;
+  color: #f5f5f7 !important;
+  border-color: rgba(255,255,255,0.05) !important;
+}
+.CalendarDay__default:hover {
+  background-color: rgba(0,113,227,0.2) !important;
+}
+.CalendarDay__selected {
+  background-color: var(--accent) !important;
+  color: #fff !important;
+}
+.DayPicker_weekHeader {
+  color: #a1a1a6 !important;
+}
+.DayPickerNavigation_button {
+  background-color: #0d0d0d !important;
+  border-color: rgba(255,255,255,0.08) !important;
+}
+
+/* ===== Plotly 图表暗色背景 ===== */
+.js-plotly-plot .plotly .main-svg {
+  background: transparent !important;
+}
+.js-plotly-plot .plotly .bg {
+  fill: transparent !important;
+}
+.modebar {
+  opacity: 0.3;
+}
+.modebar:hover {
+  opacity: 0.8;
 }
