@@ -38,6 +38,7 @@ def layout():
                 html.Div(ind["name"], className="kpi-title"),
                 html.Div(f"{val}{unit}", className="kpi-value"),
                 html.Div(change, className=f"kpi-change {change_class}"),
+                html.Div(id=f"spark-{ind['id']}", className="kpi-sparkline"),
             ]))
         card_sections.append(html.Div([
             html.H3(cat, style={"color": "#00d4aa", "margin": "1rem 0 0.5rem 0",
@@ -167,6 +168,7 @@ def register_callbacks(app):
             return "事件加载失败"
 
     # ── KPI Sparkline 迷你趋势线 ──
+    spark_outputs = [Output(f"spark-{ind['id']}", "children") for ind in load_indicators()]
 
     @app.callback(spark_outputs, Input("global-poll", "n_intervals"))
     def update_sparklines(_):
