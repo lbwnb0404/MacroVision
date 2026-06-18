@@ -2,234 +2,150 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MacroVision</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { overflow: hidden; background: #000; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-  canvas { display: block; width: 100vw; height: 100vh; }
-
-  /* 文字层 */
-  .overlay {
-    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-    display: flex; flex-direction: column; align-items: center;
-    justify-content: center; z-index: 10; pointer-events: none;
-  }
-  .overlay * { pointer-events: auto; }
-
-  .title {
-    font-size: clamp(2.5rem, 5vw, 5rem);
-    font-weight: 700; color: #fff; letter-spacing: 0.08em;
-    text-shadow: 0 0 40px rgba(0,113,227,0.4);
-    margin-bottom: 0.5rem;
-  }
-  .subtitle {
-    font-size: clamp(1rem, 2vw, 1.6rem);
-    color: rgba(255,255,255,0.6); letter-spacing: 0.15em;
-    font-weight: 300; margin-bottom: 2.5rem;
-  }
-
-  /* 按钮组 */
-  .btn-group { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; }
-
-  .btn {
-    padding: 12px 32px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.15);
-    background: rgba(255,255,255,0.06); backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    color: #fff; font-size: 1rem; font-weight: 500; cursor: pointer;
-    transition: all 0.3s ease; letter-spacing: 0.03em;
-    text-decoration: none;
-  }
-  .btn:hover {
-    background: rgba(0,113,227,0.2);
-    border-color: #0071e3;
-    box-shadow: 0 0 30px rgba(0,113,227,0.3);
-    transform: translateY(-2px);
-  }
-  .btn-primary {
-    background: rgba(0,113,227,0.25);
-    border-color: #0071e3;
-  }
-  .btn-primary:hover {
-    background: rgba(0,113,227,0.4);
-  }
-
-  /* 底部版权 */
-  .footer {
-    position: fixed; bottom: 24px; left: 0; width: 100vw;
-    text-align: center; z-index: 10; pointer-events: none;
-    font-size: 0.75rem; color: rgba(255,255,255,0.3);
-    letter-spacing: 0.05em;
-  }
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow:hidden;background:#000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+#bg-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;display:block}
+.overlay{position:fixed;top:0;left:0;width:100vw;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;pointer-events:none}
+.overlay *{pointer-events:auto}
+.title{font-size:clamp(2.5rem,5vw,5rem);font-weight:700;color:#fff;letter-spacing:.08em;text-shadow:0 0 40px rgba(0,113,227,0.4);margin-bottom:.5rem}
+.subtitle{font-size:clamp(1rem,2vw,1.6rem);color:rgba(255,255,255,0.6);letter-spacing:.15em;font-weight:300;margin-bottom:2.5rem}
+.btn-group{display:flex;gap:1.2rem;flex-wrap:wrap;justify-content:center}
+.btn{padding:12px 32px;border-radius:50px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font-size:1rem;font-weight:500;cursor:pointer;transition:all .3s ease;letter-spacing:.03em;text-decoration:none}
+.btn:hover{background:rgba(0,113,227,0.2);border-color:#0071e3;box-shadow:0 0 30px rgba(0,113,227,0.3);transform:translateY(-2px)}
+.btn-primary{background:rgba(0,113,227,0.25);border-color:#0071e3}
+.btn-primary:hover{background:rgba(0,113,227,0.4)}
+.footer{position:fixed;bottom:24px;left:0;width:100vw;text-align:center;z-index:10;pointer-events:none;font-size:.75rem;color:rgba(255,255,255,0.3);letter-spacing:.05em}
 </style>
 </head>
 <body>
-
+<canvas id="bg-canvas"></canvas>
 <div class="overlay">
   <div class="title">MacroVision</div>
   <div class="subtitle">宏观经济智能仪表盘</div>
   <div class="btn-group">
     <a class="btn btn-primary" href="/dashboard/">⚡ 进入仪表盘</a>
-    <a class="btn" href="/dashboard/">🌐 3D 全球</a>
+    <a class="btn" href="/dashboard/">🌐 进入</a>
   </div>
 </div>
 <div class="footer">数据来源：国家统计局 · 中国人民银行 · 海关总署</div>
 
-<script src="/js/three.min.js"></script>
 <script>
 (function() {
-  // ── 场景 ──
-  var scene = new THREE.Scene();
+  var canvas = document.getElementById('bg-canvas');
+  var ctx = canvas.getContext('2d');
+  var W, H;
+  var particles = [];
+  var mouseX = -999, mouseY = -999;
+  var COUNT = 100;
 
-  // ── 相机 ──
-  var camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-  camera.position.z = 30;
+  function resize() {
+    W = canvas.width = document.documentElement.clientWidth || window.innerWidth;
+    H = canvas.height = document.documentElement.clientHeight || window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
 
-  // ── 渲染器 ──
-  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  document.body.prepend(renderer.domElement);
+  function Particle() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4;
+    this.r = 1 + Math.random() * 2.5;
+    this.alpha = 0.4 + Math.random() * 0.5;
+    this.h = 185 + Math.random() * 40;
+  }
+  for (var i = 0; i < COUNT; i++) particles.push(new Particle());
 
-  // ── 粒子系统 (8000) ──
-  var particleCount = 8000;
-  var geometry = new THREE.BufferGeometry();
-  var positions = new Float32Array(particleCount * 3);
-  var colors = new Float32Array(particleCount * 3);
-  var sizes = new Float32Array(particleCount);
-
-  for (var i = 0; i < particleCount; i++) {
-    var radius = 15 + Math.random() * 20;
-    var theta = Math.random() * Math.PI * 2;
-    var phi = Math.acos(2 * Math.random() - 1);
-
-    positions[i*3] = radius * Math.sin(phi) * Math.cos(theta);
-    positions[i*3+1] = radius * Math.sin(phi) * Math.sin(theta);
-    positions[i*3+2] = radius * Math.cos(phi);
-
-    // 颜色渐变: 深蓝 → 青绿 → 白
-    var t = Math.random();
-    if (t < 0.5) {
-      var u = t / 0.5;
-      colors[i*3] = 0.05 + u * 0.05;
-      colors[i*3+1] = 0.1 + u * 0.3;
-      colors[i*3+2] = 0.3 + u * 0.5;
-    } else {
-      var u = (t - 0.5) / 0.5;
-      colors[i*3] = 0.1 + u * 0.4;
-      colors[i*3+1] = 0.4 + u * 0.4;
-      colors[i*3+2] = 0.8 + u * 0.2;
+  function drawLines() {
+    for (var i = 0; i < particles.length; i++) {
+      for (var j = i + 1; j < particles.length; j++) {
+        var dx = particles[i].x - particles[j].x;
+        var dy = particles[i].y - particles[j].y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 130) {
+          var a = 0.06 * (1 - dist / 130);
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = 'rgba(0,113,227,' + a + ')';
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
     }
-    sizes[i] = 0.2 + Math.random() * 0.5;
   }
 
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+  function drawCenterGlow() {
+    var cx = W * 0.5, cy = H * 0.5;
+    var r = Math.min(W, H) * 0.12;
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, 'rgba(0,113,227,0.07)');
+    g.addColorStop(0.4, 'rgba(0,113,227,0.03)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
 
-  var material = new THREE.PointsMaterial({
-    size: 0.25,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.85,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-  var particles = new THREE.Points(geometry, material);
-  scene.add(particles);
+  function drawMouseGlow() {
+    if (mouseX < 0) return;
+    var g = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, 100);
+    g.addColorStop(0, 'rgba(0,113,227,0.05)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
 
-  // 保存原始位置用于鼠标交互
-  var origPositions = new Float32Array(positions);
+  function animate() {
+    var bg = ctx.createRadialGradient(W*0.5, H*0.5, 0, W*0.5, H*0.5, Math.max(W,H)*0.55);
+    bg.addColorStop(0, '#080814');
+    bg.addColorStop(0.5, '#020206');
+    bg.addColorStop(1, '#000000');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
 
-  // ── TorusKnot ──
-  var knotGeo = new THREE.TorusKnotGeometry(3, 1, 128, 32);
-  var knotMat = new THREE.MeshPhongMaterial({
-    color: 0x0071e3,
-    emissive: 0x0071e3,
-    emissiveIntensity: 0.15,
-    transparent: true,
-    opacity: 0.3,
-    wireframe: false,
-    shininess: 30,
-    side: THREE.DoubleSide,
-  });
-  var knot = new THREE.Mesh(knotGeo, knotMat);
-  knot.position.set(0, 0, 0);
-  scene.add(knot);
+    drawCenterGlow();
 
-  // Knot 线框叠加
-  var knotWire = new THREE.Mesh(
-    new THREE.TorusKnotGeometry(3.05, 1.05, 64, 16),
-    new THREE.MeshBasicMaterial({ color: 0x0071e3, wireframe: true, transparent: true, opacity: 0.12 })
-  );
-  scene.add(knotWire);
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      if (mouseX > 0) {
+        var dx = p.x - mouseX;
+        var dy = p.y - mouseY;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120 && dist > 0) {
+          p.x += (dx / dist) * 0.6;
+          p.y += (dy / dist) * 0.6;
+        }
+      }
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < -20) p.x = W + 20;
+      if (p.x > W + 20) p.x = -20;
+      if (p.y < -20) p.y = H + 20;
+      if (p.y > H + 20) p.y = -20;
 
-  // ── 灯光 ──
-  var ambientLight = new THREE.AmbientLight(0x222244, 0.5);
-  scene.add(ambientLight);
-  var dirLight = new THREE.DirectionalLight(0x0071e3, 0.8);
-  dirLight.position.set(10, 10, 10);
-  scene.add(dirLight);
-  var dirLight2 = new THREE.DirectionalLight(0x00d4aa, 0.3);
-  dirLight2.position.set(-10, -5, -10);
-  scene.add(dirLight2);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'hsla(' + p.h + ', 70%, 60%, ' + p.alpha + ')';
+      ctx.fill();
+    }
 
-  // ── 鼠标交互 ──
-  var mouseX = 0, mouseY = 0;
-  var targetRotX = 0, targetRotY = 0;
+    drawLines();
+    drawMouseGlow();
+    requestAnimationFrame(animate);
+  }
 
   document.addEventListener('mousemove', function(e) {
-    mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-    mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
-    targetRotX = mouseY * 0.3;
-    targetRotY = mouseX * 0.3;
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+  document.addEventListener('mouseleave', function() {
+    mouseX = -999;
   });
 
-  // ── 自动旋转 ──
-  var autoAngle = 0;
-
-  // ── 动画循环 ──
-  function animate() {
-    requestAnimationFrame(animate);
-
-    autoAngle += 0.001;
-
-    // 粒子群整体旋转
-    particles.rotation.x += 0.0003;
-    particles.rotation.y += 0.0005;
-    particles.rotation.z += 0.0002;
-
-    // 粒子跟随鼠标偏移
-    var pos = particles.geometry.attributes.position.array;
-    for (var i = 0; i < particleCount; i++) {
-      pos[i*3] = origPositions[i*3] + mouseX * 0.5;
-      pos[i*3+1] = origPositions[i*3+1] + mouseY * 0.5;
-      pos[i*3+2] = origPositions[i*3+2] + (mouseX + mouseY) * 0.2;
-    }
-    particles.geometry.attributes.position.needsUpdate = true;
-
-    // TorusKnot 自转
-    knot.rotation.x += 0.005;
-    knot.rotation.y += 0.008;
-    knotWire.rotation.x = knot.rotation.x;
-    knotWire.rotation.y = knot.rotation.y;
-
-    // 相机跟随鼠标
-    camera.position.x = Math.sin(autoAngle) * 2 + targetRotY * 3;
-    camera.position.y = targetRotX * 2;
-    camera.lookAt(0, 0, 0);
-
-    renderer.render(scene, camera);
-  }
   animate();
-  // ── 响应式 ──
-  window.addEventListener('resize', function() {
-    var w = window.innerWidth;
-    var h = window.innerHeight;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
-  });
-
 })();
 </script>
 </body>

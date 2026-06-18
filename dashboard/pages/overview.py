@@ -130,30 +130,4 @@ def register_callbacks(app):
         fig = add_event_lines(fig, df)
         return fig, make_source_footer(indicator_id)
 
-    # ── 3D 地球切换回调 ──
 
-    @app.callback(
-        [Output("globe-iframe", "srcDoc"),
-         Output("globe-btn-global", "className"),
-         Output("globe-btn-china", "className"),
-         Output("globe-detail-panel", "children")],
-        [Input("globe-btn-global", "n_clicks"),
-         Input("globe-btn-china", "n_clicks")],
-    )
-    def switch_globe(n_global: int, n_china: int):
-        """切换按钮 → 更新 3D 地球模式 + 按钮高亮"""
-        triggered_id = ctx.triggered_id
-        mode = "china" if triggered_id == "globe-btn-china" else "global"
-
-        try:
-            html_str = create_globe(mode)
-            detail_msg = "点击地图上的国家或省份查看详情"
-        except Exception as exc:
-            logger.error(f"3D 地球渲染失败 mode={mode}: {exc}")
-            html_str = "<p>3D 地图加载失败，请查看日志</p>"
-            detail_msg = "3D 地图加载失败"
-
-        btn_global_cls = "globe-btn globe-btn-active" if mode == "global" else "globe-btn"
-        btn_china_cls = "globe-btn globe-btn-active" if mode == "china" else "globe-btn"
-
-        return html_str, btn_global_cls, btn_china_cls, detail_msg
