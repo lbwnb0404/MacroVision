@@ -1,7 +1,10 @@
 """计量分析页 — VAR 模型 + 格兰杰因果检验 + 脉冲响应"""
+import traceback
+
 import pandas as pd
 import plotly.graph_objects as go
 from dash import Input, Output, callback, dcc, html
+from loguru import logger
 
 from analytics.causality import granger_test
 from analytics.var import fit_var, forecast_var, plot_irf
@@ -106,7 +109,8 @@ def register_callbacks(app):
             irf_fig = plot_irf(model, impulse=vars_selected[0], response=vars_selected[1])
             return fcst_fig, irf_fig
         except Exception as exc:
-            empty_fig.update_layout(title=f"VAR 运行失败: {exc}")
+            logger.error(f"VAR 回调异常: {exc}\n{traceback.format_exc()}")
+            empty_fig.update_layout(title=f"变量数据不足或模型不收敛，请尝试不同的变量组合")
             return empty_fig, empty_fig
 
     @app.callback(

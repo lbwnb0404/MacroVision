@@ -50,14 +50,14 @@ register_all_callbacks(app)
 
 # ── 布局 ──
 SIDEBAR_PAGES = [
-    ("/dashboard/", "📊 概览", "overview"),
-    ("/dashboard/detail", "📈 详情", "detail"),
-    ("/dashboard/forecast", "🔮 预测", "forecast"),
-    ("/dashboard/compare", "📊 对比", "compare"),
-    ("/dashboard/anomaly", "⚠️ 异常", "anomaly"),
-    ("/dashboard/econometric", "🔬 计量", "econometric"),
-    ("/dashboard/techstack", "⚙ 技术", "techstack"),
-    ("/dashboard/datasource", "🗄 数据源", "datasource"),
+    ("/dashboard/", "概览", "overview"),
+    ("/dashboard/detail", "详情", "detail"),
+    ("/dashboard/forecast", "预测", "forecast"),
+    ("/dashboard/compare", "对比", "compare"),
+    ("/dashboard/anomaly", "异常", "anomaly"),
+    ("/dashboard/econometric", "计量", "econometric"),
+    ("/dashboard/techstack", "技术", "techstack"),
+    ("/dashboard/datasource", "数据源", "datasource"),
 ]
 
 from dashboard.pages import datasource, econometric, techstack, overview, detail, forecast, compare, anomaly  # noqa: E402
@@ -98,7 +98,7 @@ def _dashboard_layout():
             html.Nav(className="sidebar", children=[
                 html.Div("MV", className="sidebar-logo"), html.Ul(className="sidebar-nav", children=[
                     html.Li(html.A(label, href=href, id=f"nav-{key}",
-                                   title=label.split(maxsplit=1)[1] if " " in label else label))
+                                   title=label))
                     for href, label, key in SIDEBAR_PAGES
                 ]),
             ]),

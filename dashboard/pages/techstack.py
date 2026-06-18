@@ -30,14 +30,14 @@ def layout():
         html.Div(className="chart-container", children=[
             html.Div("技术栈", className="chart-title"),
             html.Div(className="health-grid", children=[
-                _tech_card("🐍", "Python 3.11+", "核心语言 · pandas/numpy/scipy"),
-                _tech_card("📊", "Dash + Plotly", "交互式仪表盘 · 暗色主题"),
-                _tech_card("🔮", "Prophet", "时序预测 · 中国节假日效应"),
-                _tech_card("📈", "VAR", "向量自回归 · 联合预测"),
-                _tech_card("🧪", "格兰杰因果", "因果关系检验 · 滞后阶数"),
-                _tech_card("🗄", "SQLite", "持久缓存 · WAL 模式"),
-                _tech_card("🌐", "AKShare", "中国宏观数据实时接口"),
-                _tech_card("⏱", "APScheduler", "后台定时刷新缓存"),
+                _tech_card("Python", "Python 3.11+", "核心语言 · pandas/numpy/scipy"),
+                _tech_card("Dash", "Dash + Plotly", "交互式仪表盘 · 暗色主题"),
+                _tech_card("Prophet", "Prophet", "时序预测 · 中国节假日效应"),
+                _tech_card("VAR", "VAR", "向量自回归 · 联合预测"),
+                _tech_card("Granger", "格兰杰因果", "因果关系检验 · 滞后阶数"),
+                _tech_card("SQLite", "SQLite", "持久缓存 · WAL 模式"),
+                _tech_card("AKShare", "AKShare", "中国宏观数据实时接口"),
+                _tech_card("Scheduler", "APScheduler", "后台定时刷新缓存"),
             ]),
         ]),
         # Sankey 数据流图
@@ -61,10 +61,13 @@ def layout():
     ])
 
 
-def _tech_card(emoji: str, title: str, desc: str):
+def _tech_card(label: str, title: str, desc: str):
     """技术栈卡片"""
     return html.Div(className="health-card", style={"textAlign": "center", "padding": "1rem"}, children=[
-        html.Div(emoji, style={"fontSize": "2rem", "marginBottom": "0.3rem"}),
+        html.Div(label, style={"fontWeight": 700, "fontSize": "0.75rem", "color": "#00d4aa",
+                                "letterSpacing": "0.05em", "marginBottom": "0.3rem",
+                                "padding": "2px 10px", "display": "inline-block",
+                                "border": "1px solid rgba(0,212,170,0.2)", "borderRadius": 4}),
         html.Div(title, style={"fontWeight": 600, "fontSize": "0.9rem", "color": "#e5e7eb"}),
         html.Div(desc, style={"fontSize": "0.75rem", "color": "#9ca3af", "marginTop": "0.2rem"}),
     ])
