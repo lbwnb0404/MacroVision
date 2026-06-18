@@ -179,7 +179,7 @@ def register_callbacks(app):
             lat=df.tail(20)
             fig=go.Figure()
             fig.add_trace(go.Scatter(x=lat["date"],y=lat["value"],mode="lines",line=dict(color="rgba(0,113,227,0.4)",width=1.5),showlegend=False))
-            fig.update_layout(template="plotly_dark",paper_bgcolor="transparent",plot_bgcolor="transparent",margin=dict(l=0,r=0,t=0,b=0),height=40,width=160,xaxis=dict(visible=False,showticklabels=False),yaxis=dict(visible=False,showticklabels=False))
+            fig.update_layout(template="plotly_dark",paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)",margin=dict(l=0,r=0,t=0,b=0),height=40,width=160,xaxis=dict(visible=False,showticklabels=False),yaxis=dict(visible=False,showticklabels=False))
             figs.append(dcc.Graph(figure=fig,config={"displayModeBar":False},style={"height":40,"width":160}))
         return figs
 
