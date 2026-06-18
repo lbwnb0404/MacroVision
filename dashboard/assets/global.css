@@ -677,4 +677,3 @@ a:hover {
 /* ===== 两栏布局 ===== */
 .two-col { display: flex; gap: 1rem; margin-bottom: 1rem; }
 .two-col > div { flex: 1; }
-.category-overview{border:1px dashed rgba(0,113,227,0.15);background:rgba(0,113,227,0.02);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:100px}
