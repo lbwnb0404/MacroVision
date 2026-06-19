@@ -1,4 +1,4 @@
-date,type,title,description,importance
+date,event_type,title,description,importance
 2025-12-15,rrr_cut,央行全面降准0.5%,央行下调金融机构存款准备金率0.5个百分点,高
 2025-10-21,lpr_adjust,LPR 1年期下调至3.0%,央行下调1年期LPR 10个基点,高
 2025-09-24,stimulus,一揽子增量政策出台,央行、财政部联合推出降准降息等一揽子政策,高
