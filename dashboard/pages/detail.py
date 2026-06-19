@@ -164,7 +164,7 @@ def register_callbacks(app):
             _stat_card("样本量", f"{stats.get('样本量', 0)}"),
         ]
 
-        return None
+        return fig, stats_cards, make_source_footer(indicator_id), sparse_warning
 
     @app.callback(Output("detail-insight","children"),Input("detail-indicator-selector","value"))
     def update_insight(indicator_id):
