@@ -15,6 +15,7 @@ def layout():
             children=[
                 html.H1("异常检测"),
                 html.P("3σ / IQR 异常点识别与健康度评估"),
+        html.P("异常点由 3σ 和 IQR 两种方法联合标记 · 健康度评分基于全量历史数据计算", style={"color": "var(--text-muted)", "fontSize": "0.78rem", "padding": "0.5rem 0"}),
             ],
         ),
         html.Div([

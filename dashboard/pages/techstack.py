@@ -25,6 +25,7 @@ def layout():
         html.Div(className="page-header", children=[
             html.H1("技术架构"),
             html.P("MacroVision 全链路技术栈与数据流"),
+        html.P("全链路 Python 实现 · 16 个经济指标 · 8 个分析页面 · 47 个测试用例", style={"color": "var(--text-muted)", "fontSize": "0.78rem", "marginTop": "0.25rem"}),
         ]),
         # 技术栈卡片
         html.Div(className="chart-container", children=[

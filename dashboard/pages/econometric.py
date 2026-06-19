@@ -45,6 +45,7 @@ def layout():
                                    "display": "inline-block", "verticalAlign": "middle"}),
             ]),
         ], style={"marginBottom": 20}),
+        html.P("VAR 模型自动选择最优滞后阶数 · 数据不足时对应变量自动禁用", style={"color": "var(--text-muted)", "fontSize": "0.78rem", "padding": "0.5rem 0"}),
         html.Div(className="chart-container", children=[
             html.Div("VAR 联合预测", className="chart-title"),
             dcc.Graph(id="var-forecast-chart", style={"height": 350}),
@@ -70,6 +71,7 @@ def layout():
             ], style={"marginBottom": 10}),
             html.Div(id="gc-result"),
         ]),
+        html.P("格兰杰因果检验检验的是统计上的预测能力，并非经济学意义上的因果关系", style={"color": "var(--text-muted)", "fontSize": "0.78rem", "padding": "0.5rem 0"}),
     ])
 
 

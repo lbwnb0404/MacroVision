@@ -677,3 +677,21 @@ a:hover {
 /* ===== 两栏布局 ===== */
 .two-col { display: flex; gap: 1rem; margin-bottom: 1rem; }
 .two-col > div { flex: 1; }
+
+/* ===== 指标解读框 ===== */
+.insight-box {
+  background: rgba(0,113,227,0.02);
+  border-left: 3px solid rgba(0,113,227,0.3);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.insight-box .insight-title {
+  font-size: 0.78rem; font-weight: 500;
+  color: var(--accent); margin-bottom: 0.4rem;
+  letter-spacing: 0.03em;
+}
+.insight-box .insight-text {
+  font-size: 0.85rem; color: var(--text-secondary);
+  line-height: 1.7;
+}

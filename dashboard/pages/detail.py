@@ -38,7 +38,6 @@ def layout():
                        "fontWeight": 600, "display": "inline-block", "verticalAlign": "middle"}),
             dcc.Download(id="detail-download"),
         ], style={"marginBottom": 20}),
-        # 日期范围选择器
         html.Div([
             html.Span("日期范围: ", style={"color": "#9ca3af", "marginRight": 10}),
             dcc.DatePickerRange(
@@ -49,7 +48,6 @@ def layout():
                 style={"display": "inline-block"},
             ),
         ], style={"marginBottom": 15}),
-        # 大图
         html.Div(
             className="chart-container",
             children=[
@@ -58,7 +56,6 @@ def layout():
                 html.Div(id="detail-source-footer"),
             ],
         ),
-        # 统计信息
         html.Div(
             className="chart-container",
             children=[
@@ -66,6 +63,7 @@ def layout():
                 html.Div(id="detail-stats", className="stats-grid"),
             ],
         ),
+        html.Div(id="detail-insight", className="insight-box"),
     ])
 
 def register_callbacks(app):
@@ -81,12 +79,11 @@ def register_callbacks(app):
          Input("detail-date-range", "end_date")],
     )
     def update_detail(indicator_id: str, start_date: str, end_date: str):
-        """更新主图和统计信息"""
+
         df = get_data(indicator_id)
         ind = get_indicator(indicator_id)
         name = ind["name"] if ind else indicator_id
         unit = ind.get("unit", "")
-        # 日期范围过滤
         if start_date:
             df = df[df["date"] >= pd.Timestamp(start_date)]
         if end_date:
@@ -96,13 +93,7 @@ def register_callbacks(app):
         line_shape = "hv" if indicator_id in ("lpr_1y", "lpr_5y") else "linear"
 
         # 数据稀疏警告（< 50 条样本）
-        row_count = len(df)
-        sparse_warning = ""
-        if 0 < row_count < 50:
-            sparse_warning = html.Div(
-                f"⚠️ 数据样本有限（{row_count} 条），趋势仅供参考",
-                className="data-warning",
-            )
+        sparse_warning = html.Div("⚠️ 数据样本有限",className="data-warning") if 0<len(df)<50 else ""
 
         if df.empty:
             return go.Figure(), html.Div("无数据"), make_source_footer(indicator_id), ""
@@ -159,7 +150,6 @@ def register_callbacks(app):
         # 叠加政策事件标注
         fig = add_event_lines(fig, df)
 
-        # 统计信息
         stats = basic_stats(df)
         mom = mom_change(df)
         yoy = yoy_change(df)
@@ -174,28 +164,37 @@ def register_callbacks(app):
             _stat_card("样本量", f"{stats.get('样本量', 0)}"),
         ]
 
-        return fig, stats_cards, make_source_footer(indicator_id), sparse_warning
-
-    @app.callback(
-        Output("detail-download", "data"),
-        Input("detail-export-btn", "n_clicks"),
-        Input("detail-indicator-selector", "value"),
-        prevent_initial_call=True,
-    )
-    def export_pdf(n_clicks, indicator_id):
-        """导出 PDF"""
-        if not n_clicks:
-            return dash.no_update
-        pdf_path = generate_report(indicator_id)
-        if pdf_path and pdf_path.exists():
-            return dcc.send_file(str(pdf_path))
         return None
 
+    @app.callback(Output("detail-insight","children"),Input("detail-indicator-selector","value"))
+    def update_insight(indicator_id):
+        I={}
+        I["cpi"]="居民消费价格指数（CPI）衡量一篮子消费品和服务的价格变动，是衡量通货膨胀的核心指标。"
+        I["ppi"]="工业生产者出厂价格指数（PPI）反映工业企业产品出厂价格变动。PPI 受大宗商品价格和国际市场影响较大。"
+        I["pmi"]="制造业采购经理指数（PMI）是经济运行的先行指标，50 为荣枯分水岭。PMI 高于 50 表示制造业扩张。"
+        I["gdp"]="国内生产总值（GDP）是衡量经济规模的综合性指标，由国家统计局每季度发布。"
+        I["m2"]="广义货币供应量（M2）反映全社会的货币供给总量。M2 同比增速在 8-12% 之间被认为是合理区间。"
+        I["lpr_1y"]="贷款市场报价利率（1 年期 LPR）是商业银行对其最优质客户执行的贷款利率，由央行每月 20 日报价。"
+        I["lpr_5y"]="贷款市场报价利率（5 年期 LPR）是房贷利率的基准，是房地产调控的重要工具。"
+        I["retail_sales"]="社会消费品零售总额反映居民消费需求的活跃程度。消费已成为中国经济增长的第一驱动力。"
+        I["fai"]="固定资产投资反映基础设施、制造业和房地产三大领域的投资规模。"
+        I["trade"]="进出口贸易差额反映一国对外贸易的总体规模。贸易顺差拉动 GDP 增长。"
+        I["iav"]="工业增加值反映工业企业生产的运行状况，是观察短期经济走势的高频指标。"
+        I["unemployment"]="城镇调查失业率反映城镇劳动力的就业状况。失业率与 GDP 增速呈负相关。"
+        I["usdcny"]="美元兑人民币汇率反映人民币的相对价值。汇率受中美利差、资本流动和央行政策共同影响。"
+        I["real_estate"]="房地产行业关联上下游 50 多个行业，是中国经济的重要支柱。"
+        I["auto_sales"]="汽车产业是仅次于房地产的第二大消费品市场。"
+        I["electricity"]="发电量是衡量经济活动的高频实物指标，与 GDP 增速高度相关。"
+        text = I.get(indicator_id, "")
+        if not text:
+            return html.Div()
+        return html.Div([
+            html.Div("📊 解读", className="insight-title"),
+            html.Div(text, className="insight-text"),
+        ])
+
 def _stat_card(label: str, value: str):
-    return html.Div(
-        className="stat-card",
-        children=[
-            html.Div(label, className="stat-label"),
-            html.Div(value, className="stat-value"),
-        ],
-    )
+    return html.Div(className="stat-card", children=[
+        html.Div(label, className="stat-label"),
+        html.Div(value, className="stat-value"),
+    ])

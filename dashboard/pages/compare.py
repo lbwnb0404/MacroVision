@@ -13,13 +13,11 @@ def layout():
     """对比页布局"""
     all_options = [{"label": ind["name"], "value": ind["id"]} for ind in load_indicators()]
     return html.Div([
-        html.Div(
-            className="page-header",
-            children=[
-                html.H1("指标对比"),
-                html.P("多指标叠加对比与滚动相关性分析"),
-            ],
-        ),
+        html.Div(className="page-header", children=[
+            html.H1("指标对比"),
+            html.P("多指标叠加对比与滚动相关性分析"),
+        ]),
+        html.P("选择多个指标进行叠加对比 · 注意各指标量纲不同时请比较变化趋势而非绝对值", style={"color": "var(--text-muted)", "fontSize": "0.78rem", "padding": "0.5rem 0"}),
         html.Div([
             html.Span("选择指标 (可多选): ", style={"color": "#9ca3af", "marginRight": 10}),
             dcc.Dropdown(
