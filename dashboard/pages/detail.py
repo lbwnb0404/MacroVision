@@ -189,7 +189,7 @@ def register_callbacks(app):
         if not text:
             return html.Div()
         return html.Div([
-            html.Div("📊 解读", className="insight-title"),
+            html.Div("🔍 解读", className="insight-title"),
             html.Div(text, className="insight-text"),
         ])
 

@@ -50,9 +50,9 @@ def get_source_info(indicator_id: str) -> SourceInfo:
         # 当月已过发布日期且最新数据在本月 → fresh
         if today.day >= expected and latest_dt.month == today.month and latest_dt.year == today.year:
             status = "fresh"
-        elif days_since <= 35:
+        elif days_since <= 45:
             status = "fresh"
-        elif days_since <= 60:
+        elif days_since <= 75:
             status = "stale"
         else:
             status = "stale"

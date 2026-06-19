@@ -234,16 +234,18 @@ indicators:
   live:
     source: none
 - id: electricity
-  name: 全国发电量
-  name_en: Electricity Generation
+  name: 全社会用电量
+  name_en: Electricity Consumption
   frequency: monthly
   unit: 亿千瓦时
-  description: 全国发电量总计
+  description: 反映全社会电力消费总量，与经济活动高度相关
   reference_line: null
   yaxis:
     title: 亿千瓦时
-  expected_day: 15
+  expected_day: 20
   source_label: 国家能源局
   category: 实体类
   live:
-    source: none
+    source: akshare
+    func: macro_china_society_electricity
+    col_value: 全社会用电量
