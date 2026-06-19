@@ -45,6 +45,7 @@ def layout():
                 start_date_placeholder_text="开始日期",
                 end_date_placeholder_text="结束日期",
                 display_format="YYYY-MM-DD",
+                month_format="YYYY年M月",
                 style={"display": "inline-block"},
             ),
         ], style={"marginBottom": 15}),
